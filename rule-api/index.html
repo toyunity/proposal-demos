@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>기준값 관리와 REST API 시연</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#EDF0F7;--sheet:#fff;--ink:#17224F;--mute:#5A6485;--line:#C9D0E3;--mark:#F0A202;--markink:#8A5A00;--ok:#12805C;--stop:#C23B22;--code:#E6EAF7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.65 "IBM Plex Sans KR",system-ui,sans-serif;word-break:keep-all}
+code,pre,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+p{margin:0}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 72px}
+header{padding:44px 0 30px;max-width:46em}
+h1{font-size:clamp(28px,4.6vw,44px);line-height:1.22;letter-spacing:-.025em;margin:0 0 14px;font-weight:700}
+h2{font-size:21px;line-height:1.35;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:15px;margin:0 0 8px;font-weight:700}
+.lead{font-size:17px}
+.small{font-size:13px;color:var(--mute)}
+ol.try{margin:18px 0 12px;padding-left:1.3em}
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:3px;padding:20px 22px 22px}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.rule:first-child{margin-top:14px}
+.rule label{font-weight:700;display:block}
+.field{display:flex;align-items:center;gap:6px}
+.field input{width:112px;height:40px;border:1.5px solid var(--ink);border-radius:6px;padding:0 10px;text-align:right;background:#fff}
+.field span{min-width:1.4em;color:var(--mute)}
+.btn{height:40px;border:0;border-radius:6px;padding:0 14px;background:var(--ink);color:#fff;font-weight:500;white-space:nowrap}
+.btn.line{background:#fff;color:var(--ink);border:1.5px solid var(--ink);height:32px;padding:0 10px;font-size:13px}
+.msg{grid-column:1/-1;font-size:13px;font-weight:500;min-height:0}
+.msg.ok{color:var(--ok)}.msg.err{color:var(--stop)}
+.code{background:var(--ink);color:var(--code);border-radius:3px;padding:12px 16px;font-size:13px;line-height:1.7;overflow-x:auto;margin:0;white-space:pre}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.block{margin-top:22px}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin:14px 0 18px}
+.tabs button{border:0;background:none;padding:6px 0 8px;font-weight:500;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:700}
+.ctl .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ctl label,.ctl .name{font-weight:700}
+.ctl output{font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:18px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ink);margin-top:-7px;border:0}
+input[type=range]::-moz-range-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--ink);border:0}
+.bar{height:4px;margin:7px 9px;background:var(--line);border-radius:2px;position:relative}
+.bar i{position:absolute;left:0;top:0;height:100%;background:var(--ink);border-radius:2px}
+/* 기준선: 기준값이 바뀌면 이 눈금이 옮겨 간다 */
+.scale{position:relative;height:38px;margin:-13px 9px 0;pointer-events:none}
+.tick{position:absolute;top:0;width:3px;margin-left:-1.5px;height:16px;background:var(--mark)}
+.tick span{position:absolute;top:18px;left:0;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:500;font-style:normal;color:var(--markink)}
+.tick.l span{transform:none}.tick.r span{transform:translateX(-100%)}
+.status{font-weight:700;font-size:13px;margin:14px 0 6px}
+.status.ok{color:var(--ok)}.status.no{color:var(--stop)}
+.res span{display:block;padding:0 10px 0 7px;margin:0 -10px;border-left:3px solid transparent}
+.res span.chg{border-left-color:var(--mark);background:rgba(240,162,2,.2);color:#fff;animation:hit .6s ease-out}
+@keyframes hit{from{background:rgba(240,162,2,.6)}}
+.bill{margin:0}
+.bill div{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;margin:0 -10px;border-top:1px solid var(--line);box-shadow:inset 3px 0 transparent}
+.bill dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.bill div:last-child{font-size:18px;font-weight:700;border-top:2px solid var(--ink)}
+.bill div.chg{background:rgba(240,162,2,.2);box-shadow:inset 3px 0 var(--mark);animation:hit .6s ease-out}
+.bill.no div{color:var(--stop);font-size:15px}
+.docs{margin-top:56px}
+.docs>p{max-width:46em;margin-bottom:20px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--sheet)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:13px}
+caption{text-align:left;font-weight:700;padding:10px 12px;background:var(--ink);color:#fff;font-size:14px}
+.scrollx{overflow-x:auto;border:1px solid var(--line);border-radius:3px}
+.erd{background:var(--sheet);padding:20px}
+.erd svg{display:block;width:100%;min-width:900px;height:auto;font:12.5px "IBM Plex Mono",ui-monospace,monospace}
+.erd .box{fill:#fff;stroke:var(--ink)}.erd .head{fill:var(--ink)}.erd .tname{fill:#fff;font-weight:500;font-size:13.5px}
+.erd .rel{fill:none;stroke:var(--markink);stroke-width:1.5}
+.erd .pk{fill:var(--markink);font-weight:500}.erd .fk{fill:#2B4BD6;font-weight:500}.erd .col{fill:var(--ink)}.erd .type{fill:var(--mute);text-anchor:end}
+.erd line{stroke:var(--line)}
+.reads{margin:12px 0 0;padding-left:1.3em}
+.docs a{color:var(--ink);font-weight:700}
+.get{color:var(--ok)}.put{color:var(--markink)}.post{color:#2B4BD6}
+.mono{font-size:13px}
+footer{margin-top:44px}
+@media(min-width:901px){.side{position:sticky;top:16px}}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.rule{grid-template-columns:minmax(0,1fr)}.sheet{padding:16px}}
+@media(prefers-reduced-motion:reduce){.res span.chg,.bill div.chg{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>기준값을 바꾸면 API 응답이 바로 달라집니다</h1>
+  <p class="lead">운영 담당자가 개발자 없이 기준값을 직접 고치는 구조를 미리 눌러 보실 수 있게 만들었습니다. 왼쪽 표에서 값을 고쳐 저장하면, 오른쪽 주문 금액이 그 값으로 다시 계산됩니다. 금액 아래에는 그때 API가 실제로 주고받는 내용이 그대로 보입니다.</p>
+  <ol class="try">
+    <li>무료배송 기준 금액을 40,000으로 고쳐 저장합니다. 오른쪽 배송비가 무료로 바뀝니다.</li>
+    <li>VIP 할인율에 80을 넣어 봅니다. 허용 범위를 벗어난 값은 저장되지 않습니다.</li>
+    <li>오른쪽에서 주문 수량을 11개 넘게 올려 봅니다. 주문을 받지 않고 이유를 알려 줍니다.</li>
+    <li>변경 이력에서 이전 값으로 되돌립니다.</li>
+  </ol>
+  <p class="small">어떤 플랫폼인지 아직 듣지 못해 주문 금액 계산을 예시로 넣었습니다. 실제 기준값과 API는 플랫폼에 맞춰 다시 정합니다. 화면 속 숫자는 모두 예시이고, 새로 고치면 처음 상태로 돌아갑니다.</p>
+</header>
+
+<div class="work">
+  <section class="sheet" aria-labelledby="h-rules">
+    <h2 id="h-rules">운영 담당자가 고치는 기준값</h2>
+    <p class="small">값은 코드가 아니라 DB에 들어 있어서, 고쳐도 서버를 다시 배포하지 않습니다.</p>
+    <div id="rules"></div>
+    <div class="block">
+      <h3>변경 이력</h3>
+      <ul class="hist" id="hist"></ul>
+    </div>
+    <div class="block">
+      <h3>저장할 때 이 화면이 부르는 API</h3>
+      <pre class="code" id="call">값을 저장하면 여기에 보입니다.</pre>
+    </div>
+  </section>
+
+  <section class="sheet side" aria-labelledby="h-api">
+    <h2 id="h-api">API가 돌려주는 값</h2>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="quote" aria-selected="true">주문 금액 계산</button>
+      <button role="tab" data-tab="rules" aria-selected="false">기준값 조회</button>
+    </div>
+    <div id="qctl">
+      <div class="ctl">
+        <div class="row"><label for="qty">주문 수량</label><output id="qtyOut" for="qty"></output></div>
+        <input type="range" id="qty" min="1" max="20" value="4">
+        <div class="scale"><i class="tick" id="tQty"><span></span></i></div>
+      </div>
+      <div class="ctl">
+        <div class="row"><span class="name">상품 금액 <span class="small">예시 상품 12,000원에 수량을 곱한 값</span></span><output id="itemsOut"></output></div>
+        <div class="bar"><i id="fill"></i></div>
+        <div class="scale"><i class="tick" id="tItems"><span></span></i></div>
+      </div>
+      <div class="ctl">
+        <div class="row"><label for="paid">이 회원의 누적 결제액</label><output id="paidOut" for="paid"></output></div>
+        <input type="range" id="paid" min="0" max="1000000" step="10000" value="350000">
+        <div class="scale"><i class="tick" id="tPaid"><span></span></i></div>
+      </div>
+      <p class="small">누적 결제액은 서버가 DB에서 읽는 값입니다. 여기서는 막대로 바꿔 볼 수 있게 했습니다.</p>
+      <div class="block">
+        <h3>주문 화면에 나가는 금액</h3>
+        <dl class="bill" id="bill"></dl>
+      </div>
+    </div>
+    <div class="block">
+      <h3>이때 API가 주고받는 내용</h3>
+      <pre class="code" id="req"></pre>
+      <p class="status" id="status" role="status"></p>
+      <pre class="code res" id="res"></pre>
+    </div>
+  </section>
+</div>
+
+<section class="docs" aria-labelledby="h-docs">
+  <h2 id="h-docs">납품 때 함께 드리는 문서</h2>
+  <p>소스코드는 처음부터 발주사 저장소에 올리고, API 명세서와 ERD를 함께 드립니다. 여기에는 위 시연에 쓰인 API 4개와 테이블 4개만 실었고, 실제로는 플랫폼에 필요한 API와 테이블 전체를 같은 형식으로 정리해 드립니다.</p>
+  <h3>API 명세서</h3>
+  <p>Redoc 문서로 드립니다. 개발자가 아니어도 읽기 쉬운 형식이고, 서버 코드에서 자동으로 만들어져 문서와 실제 동작이 어긋나지 않습니다. <a href="api-docs.html">API 명세서 예시 열기</a></p>
+  <div class="scrollx">
+    <table>
+      <tr><th>호출</th><th>하는 일</th><th>실패할 때</th></tr>
+      <tr><td class="mono"><b class="get">GET</b> /api/v1/rules</td><td>기준값 목록과 현재 버전을 돌려줍니다</td><td>없음</td></tr>
+      <tr><td class="mono"><b class="put">PUT</b> /api/v1/rules/{key}</td><td>기준값을 바꿉니다. 허용 범위를 확인하고 변경 이력을 남깁니다</td><td>범위를 벗어나면 422</td></tr>
+      <tr><td class="mono"><b class="get">GET</b> /api/v1/rules/{key}/history</td><td>누가 언제 무엇을 바꿨는지 돌려줍니다</td><td>없는 기준값이면 404</td></tr>
+      <tr><td class="mono"><b class="post">POST</b> /api/v1/orders/quote</td><td>지금 기준값으로 주문 금액을 계산합니다</td><td>수량 한도를 넘으면 422</td></tr>
+    </table>
+  </div>
+  <h3 style="margin-top:28px">ERD (테이블 관계도)</h3>
+  <p>테이블이 서로 어떻게 이어지는지 그림 한 장으로 드리고, 같은 구조를 빈 DB에 그대로 만드는 SQL 파일을 함께 드립니다.</p>
+  <div class="scrollx erd" id="erd"></div>
+  <ul class="reads small">
+    <li>기준값(rule) 하나에 변경 이력(rule_history)이 여러 건 쌓입니다.</li>
+    <li>회원(member) 한 명에 주문(orders)이 여러 건 달립니다.</li>
+    <li>주문은 계산에 쓴 기준값 버전(rule_version)을 기억합니다. 나중에 금액이 왜 그랬는지 되짚을 수 있습니다.</li>
+  </ul>
+</section>
+
+<footer><p class="small">지원 제안을 설명하려고 만든 시연 화면입니다. 실제 서비스에서는 이 화면의 계산과 검증을 모두 서버가 합니다.</p></footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=n=>Number(n).toLocaleString('ko-KR');
+const now=()=>new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const PRICE=12000;
+const rules=[
+ {key:'free_shipping_min',name:'무료배송 기준 금액',unit:'원',val:50000,min:0,max:300000,desc:'상품 금액이 이 값 이상이면 배송비를 받지 않습니다.'},
+ {key:'shipping_fee',name:'기본 배송비',unit:'원',val:3000,min:0,max:10000,desc:'무료배송 기준에 못 미치는 주문에 붙습니다.'},
+ {key:'vip_min_paid',name:'VIP 기준 누적 결제액',unit:'원',val:300000,min:100000,max:1000000,desc:'누적 결제액이 이 값 이상인 회원이 VIP입니다.'},
+ {key:'vip_discount_rate',name:'VIP 할인율',unit:'%',val:5,min:0,max:30,desc:'VIP 회원의 상품 금액에서 깎아 주는 비율입니다.'},
+ {key:'max_qty',name:'한 번에 주문할 수 있는 수량',unit:'개',val:10,min:1,max:20,desc:'이 수량을 넘는 주문은 받지 않습니다.'}];
+const R=k=>rules.find(r=>r.key===k), vals=()=>Object.fromEntries(rules.map(r=>[r.key,r.val]));
+const hist=[];let ver=1;
+const ui={qty:4,paid:350000,tab:'quote'},prev={};
+
+// 기준값 변경: 숫자인지, 허용 범위 안인지 확인한 뒤에만 저장하고 이력을 남긴다. 실패하면 이유를 돌려준다
+function setRule(key,raw){const r=R(key),s=String(raw).replace(/[,\s]/g,'');
+  if(!/^\d+$/.test(s))return'숫자만 입력해 주세요.';
+  const n=Number(s);
+  if(n<r.min||n>r.max)return`${fmt(r.min)}${r.unit}부터 ${fmt(r.max)}${r.unit} 사이로 입력해 주세요.`;
+  if(n===r.val)return'지금 값과 같습니다.';
+  hist.unshift({t:now(),key,from:r.val,to:n,ver:++ver});r.val=n;return''}
+
+// 주문 금액 계산. 금액과 한도는 전부 기준값(V)에서 읽고 코드에는 숫자를 적지 않는다
+function quote({paid,qty},V,version){
+  if(qty>V.max_qty)return{status:422,body:{code:'QUANTITY_LIMIT_EXCEEDED',message:`한 번에 ${V.max_qty}개까지 주문할 수 있습니다.`,rule:'max_qty',limit:V.max_qty,requested:qty}};
+  const items=PRICE*qty,grade=paid>=V.vip_min_paid?'VIP':'BASIC';
+  const discount=grade==='VIP'?Math.floor(items*V.vip_discount_rate/100):0,ship=items>=V.free_shipping_min?0:V.shipping_fee;
+  return{status:200,body:{itemsAmount:items,memberGrade:grade,discountAmount:discount,shippingFee:ship,totalAmount:items-discount+ship,ruleVersion:version}}}
+
+function tick(id,ratio,text){const t=$(id),p=Math.max(0,Math.min(1,ratio))*100;
+  t.style.left=p+'%';t.className='tick'+(p<22?' l':p>78?' r':'');t.firstElementChild.textContent=text}
+
+function paint(){const V=vals(),{qty,paid,tab}=ui,items=PRICE*qty;
+  $('#qtyOut').textContent=qty+'개';$('#paidOut').textContent=fmt(paid)+'원';$('#itemsOut').textContent=fmt(items)+'원';
+  tick('#tQty',(V.max_qty-1)/19,`한 번에 ${V.max_qty}개까지`);
+  tick('#tItems',V.free_shipping_min/3e5,`무료배송 기준 ${fmt(V.free_shipping_min)}원`);
+  tick('#tPaid',V.vip_min_paid/1e6,`VIP 기준 ${fmt(V.vip_min_paid)}원`);
+  $('#fill').style.width=Math.min(100,items/3e5*100)+'%';
+  $('#qctl').hidden=tab!=='quote';
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  // 같은 계산 결과를 개발자가 아닌 사람이 읽는 말로 한 번 더 보여 준다
+  const q=quote(ui,V,ver),b=q.body,bill=q.status===200?[['상품 금액',fmt(b.itemsAmount)+'원'],
+    [b.memberGrade==='VIP'?`VIP 할인 ${V.vip_discount_rate}%`:'할인 (일반 회원)',b.discountAmount?'-'+fmt(b.discountAmount)+'원':'0원'],
+    ['배송비',b.shippingFee?fmt(b.shippingFee)+'원':'무료'],['결제 금액',fmt(b.totalAmount)+'원']]:[['주문을 받을 수 없습니다',b.message]];
+  $('#bill').className='bill'+(q.status===200?'':' no');
+  $('#bill').innerHTML=bill.map((r,i)=>`<div${prev.bill&&prev.bill[i]!==r.join()?' class="chg"':''}><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('');
+  prev.bill=bill.map(r=>r.join());
+  let req,res;
+  if(tab==='quote'){req='POST /api/v1/orders/quote\n'+JSON.stringify({memberId:1024,productId:77,quantity:qty},null,2);res=q}
+  else{req='GET /api/v1/rules';res={status:200,body:{version:ver,rules:rules.map(r=>({key:r.key,name:r.name,value:r.val,unit:r.unit,min:r.min,max:r.max}))}}}
+  const lines=JSON.stringify(res.body,null,2).split('\n'),old=prev[tab];
+  $('#req').textContent=req;
+  $('#status').textContent=res.status===200?'200 OK':'422 주문을 받을 수 없음';$('#status').className='status '+(res.status===200?'ok':'no');
+  $('#res').innerHTML=lines.map((l,i)=>`<span${old&&old[i]!==l?' class="chg"':''}>${esc(l)}</span>`).join('');
+  prev[tab]=lines}
+
+function renderHist(){$('#hist').innerHTML=hist.length?hist.map((h,i)=>{const r=R(h.key);
+  return`<li><span>${h.t} <b>${esc(r.name)}</b> ${fmt(h.from)}${r.unit}에서 ${fmt(h.to)}${r.unit}(으)로, 운영 담당자, 버전 ${h.ver}</span>${h.from!==r.val?`<button class="btn line" data-undo="${i}">${fmt(h.from)}${r.unit}(으)로 되돌리기</button>`:''}</li>`}).join('')
+  :'<li class="small">아직 바꾼 값이 없습니다.</li>'}
+
+function apply(key,raw){const r=R(key),err=setRule(key,raw),m=$('#msg-'+key),sent=String(raw).replace(/[,\s]/g,'');
+  m.textContent=err||'저장했습니다. 오른쪽 금액이 이 값으로 다시 계산됐습니다.';m.className='msg '+(err?'err':'ok');
+  $('#call').textContent=`PUT /api/v1/rules/${key}\n${JSON.stringify({value:/^\d+$/.test(sent)?Number(sent):raw})}\n\n`+(err?`422 저장하지 않음\n${JSON.stringify({code:'INVALID_RULE_VALUE',message:err})}`:`200 OK\n${JSON.stringify({key,value:r.val,version:ver})}`);
+  if(!err){$('#in-'+key).value=fmt(r.val);renderHist();paint()}}
+
+$('#rules').innerHTML=rules.map(r=>`<form class="rule" data-key="${r.key}" novalidate>
+  <div><label for="in-${r.key}">${r.name}</label><p class="small">${r.desc} ${fmt(r.min)}${r.unit}부터 ${fmt(r.max)}${r.unit}까지 넣을 수 있습니다.</p></div>
+  <div class="field"><input id="in-${r.key}" inputmode="numeric" autocomplete="off" value="${fmt(r.val)}" aria-describedby="msg-${r.key}"><span>${r.unit}</span><button class="btn">저장</button></div>
+  <p class="msg" id="msg-${r.key}" role="status"></p></form>`).join('');
+
+// ERD: 테이블 상자를 왼쪽부터 나란히 놓고, 관계선은 열 이름으로 양 끝 높이를 찾아 잇는다
+const BW=240,GAP=40,HEAD=32,ROW=24;
+const ents=[
+ ['rule',[['PK','rule_key','varchar'],['','name','varchar'],['','value','bigint'],['','unit','varchar'],['','min_value','bigint'],['','max_value','bigint'],['','updated_at','timestamptz']]],
+ ['rule_history',[['PK','version','bigserial'],['FK','rule_key','varchar'],['','before_value','bigint'],['','after_value','bigint'],['','changed_by','varchar'],['','changed_at','timestamptz']]],
+ ['orders',[['PK','id','bigserial'],['FK','member_id','bigint'],['','items_amount','bigint'],['','discount_amount','bigint'],['','shipping_fee','bigint'],['','total_amount','bigint'],['FK','rule_version','bigint'],['','ordered_at','timestamptz']]],
+ ['member',[['PK','id','bigserial'],['','name','varchar'],['','total_paid','bigint'],['','created_at','timestamptz']]]];
+const rels=[[0,'rule_key',1,'rule_key'],[1,'version',2,'rule_version'],[3,'id',2,'member_id']]; // [하나 쪽 상자, 열, 여럿 쪽 상자, 열]
+const ex=i=>i*(BW+GAP),ey=(i,col)=>HEAD+ROW*ents[i][1].findIndex(c=>c[1]===col)+ROW/2;
+$('#erd').innerHTML=`<svg viewBox="-1 -1 ${ex(3)+BW+2} ${HEAD+ROW*8+2}" role="img" aria-label="테이블 네 개의 관계도. rule 하나에 rule_history 여러 건, rule_history 하나에 orders 여러 건, member 하나에 orders 여러 건이 이어집니다.">`+
+ ents.map(([name,cols],i)=>`<g transform="translate(${ex(i)})"><rect class="box" width="${BW}" height="${HEAD+ROW*cols.length}"/><rect class="head" width="${BW}" height="${HEAD}"/><text class="tname" x="12" y="21">${name}</text>`+
+  cols.map(([k,c,t],j)=>{const y=HEAD+ROW*j;return`${j?`<line x1="0" x2="${BW}" y1="${y}" y2="${y}"/>`:''}<text class="${k.toLowerCase()}" x="12" y="${y+16}">${k}</text><text class="col" x="40" y="${y+16}">${c}</text><text class="type" x="${BW-12}" y="${y+16}">${t}</text>`}).join('')+'</g>').join('')+
+ rels.map(([a,ca,b,cb])=>{const d=a<b?1:-1,x1=ex(a)+(d>0?BW:0),x2=ex(b)+(d>0?0:BW),y1=ey(a,ca),y2=ey(b,cb),f=x2-d*10;
+  // 하나 쪽에는 세로 막대, 여럿 쪽에는 까마귀발
+  return`<path class="rel" d="M${x1} ${y1}H${(x1+x2)/2}V${y2}H${x2}M${x1+d*7} ${y1-6}v12M${f} ${y2}L${x2} ${y2-6}M${f} ${y2}L${x2} ${y2+6}"/>`}).join('')+'</svg>';
+
+document.addEventListener('submit',e=>{const f=e.target.closest('.rule');if(!f)return;e.preventDefault();apply(f.dataset.key,f.querySelector('input').value)});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tab){ui.tab=b.dataset.tab;paint()}
+  else if(b.dataset.undo){const h=hist[+b.dataset.undo];apply(h.key,h.from)}});
+document.addEventListener('input',e=>{const t=e.target;if(t.type==='range'){ui[t.id]=+t.value;paint()}});
+
+// self-check: 금액 계산, 기준 경계, 수량 한도, 범위 검증
+(function(){const V={free_shipping_min:50000,shipping_fee:3000,vip_min_paid:300000,vip_discount_rate:5,max_qty:10};
+  const a=quote({paid:350000,qty:4},V,1).body;
+  console.assert(a.totalAmount===48600&&a.shippingFee===3000&&a.discountAmount===2400,'vip quote');
+  console.assert(quote({paid:299999,qty:5},V,1).body.memberGrade==='BASIC'&&quote({paid:0,qty:5},V,1).body.shippingFee===0,'thresholds are inclusive');
+  console.assert(quote({paid:0,qty:11},V,1).status===422,'quantity limit');
+  console.assert(setRule('vip_discount_rate','80')&&setRule('max_qty','abc')&&setRule('max_qty','10')&&!hist.length,'invalid values are rejected')})();
+renderHist();paint();
+</script>
+</body>
+</html>
