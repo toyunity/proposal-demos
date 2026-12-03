@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>해외 출판사 상품 변경분 동기화 시연</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#EDF0F7;--sheet:#fff;--ink:#17224F;--mute:#5A6485;--line:#C9D0E3;--mark:#F0A202;--markink:#8A5A00;--ok:#12805C;--stop:#C23B22}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;word-break:keep-all}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+p{margin:0}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.mono,code{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 72px}
+header{padding:42px 0 26px;max-width:48em}
+h1{font-size:clamp(26px,4.2vw,40px);line-height:1.22;letter-spacing:-.025em;margin:0 0 14px}
+h2{font-size:19px;margin:0 0 4px}
+h3{font-size:15px;margin:14px 0 6px}
+.lead{font-size:17px}
+.small{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:3px;padding:18px 20px 20px}
+.btn{min-height:38px;border:0;border-radius:6px;padding:0 14px;background:var(--ink);color:#fff;font-weight:500}
+.btn.line{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.sm{min-height:30px;padding:0 10px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.stat{border:1px solid var(--line);border-radius:4px;padding:10px}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.compare{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.compare th,.compare td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.compare th{font-weight:500;color:var(--mute);font-size:12.5px;background:#F6F7FB}
+.compare td.num{text-align:right;font-variant-numeric:tabular-nums}
+.compare tr.win td{font-weight:700}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .2s}
+.log{list-style:none;margin:8px 0 0;padding:0;font-size:13px;max-height:180px;overflow:auto;border-top:1px solid var(--line)}
+.log li{padding:4px 0;border-bottom:1px solid #EEF0F6}
+.log .err{color:var(--stop)}.log .ok{color:var(--ok)}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rate label{font-size:13px;font-weight:500}
+.rate input{width:100%;height:38px;border:1.5px solid var(--line);border-radius:5px;padding:0 8px;text-align:right}
+table.items{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+table.items th,table.items td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+table.items th{font-weight:500;color:var(--mute);font-size:12.5px}
+table.items td.num{text-align:right;font-variant-numeric:tabular-nums}
+.chg{background:rgba(240,162,2,.18)}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px;counter-reset:f}
+.flow div{background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:10px;font-size:13.5px}
+.flow div::before{counter-increment:f;content:counter(f);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;margin-right:6px}
+.docs{margin-top:40px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.stats,.rate{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>10만 개 상품을 매일 다시 올리지 않고, 바뀐 것만 골라 반영합니다</h1>
+  <p class="lead">출판사 카탈로그를 어제 받은 것과 오늘 받은 것으로 비교해 새 상품, 판매 종료, 가격 변경만 카페24에 보내는 방식을 눌러 보실 수 있게 만들었습니다.</p>
+  <p class="small" style="margin-top:10px">상품 10만 개는 브라우저에서 만들어 낸 가짜 목록이고, 호출 한도와 처리 속도는 계산을 보여 드리기 위한 가정값입니다. 실제 한도는 카페24 API 응답에 오는 남은 호출 수를 보며 맞춥니다.</p>
+</header>
+
+<div class="grid">
+  <section class="sheet" aria-labelledby="h-diff">
+    <h2 id="h-diff">오늘 받은 카탈로그와 어제 것을 비교</h2>
+    <p class="small">버튼을 누를 때마다 새로운 하루치 변경이 생깁니다.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn" id="day">다음 날 카탈로그 받기</button>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div class="stat"><span class="small">새 상품</span><b id="sNew">-</b></div>
+      <div class="stat"><span class="small">판매 종료</span><b id="sGone">-</b></div>
+      <div class="stat"><span class="small">가격 변경</span><b id="sPrice">-</b></div>
+    </div>
+    <table class="compare"><thead><tr><th>방식</th><th>카페24 호출 수</th><th>걸리는 시간 (가정: 초당 2회)</th></tr></thead>
+      <tbody><tr><td>전체 상품 다시 올리기</td><td class="num" id="cAll">-</td><td class="num" id="tAll">-</td></tr>
+      <tr class="win"><td>바뀐 것만 반영</td><td class="num" id="cDiff">-</td><td class="num" id="tDiff">-</td></tr></tbody></table>
+    <p class="small" style="margin-top:8px">비교는 카페24가 아니라 연동 서버 안에서 합니다. 그래서 카페24 호출은 실제로 바꿀 상품 수만큼만 씁니다. 비교에 걸린 시간: <span id="tCmp">-</span></p>
+  </section>
+
+  <section class="sheet" aria-labelledby="h-bulk">
+    <h2 id="h-bulk">처음 10만 개 등록: 끊겨도 이어서</h2>
+    <p class="small">엑셀 업로드의 1,000개 한도 없이 API로 올립니다. 오래 걸리는 작업이라 중간에 끊기면 마지막으로 성공한 곳부터 이어 갑니다. 시연은 아주 빠르게 돌립니다.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn" id="bulk">등록 시작</button>
+      <button class="btn line" id="cut" disabled>네트워크 끊기</button>
+    </div>
+    <div class="bar"><i id="pb"></i></div>
+    <p class="small" id="pt">0 / 100,000 · 예상 소요(초당 2회 가정) <span id="eta"></span></p>
+    <ul class="log" id="log"></ul>
+  </section>
+</div>
+
+<section class="sheet" style="margin-top:22px" aria-labelledby="h-price">
+  <h2 id="h-price">가격 정책: 외화 정가 × 환산값, 백원 단위 반올림</h2>
+  <p class="small">환산값은 관리자 페이지에서 직접 고칩니다. 값을 바꾸면 해당 통화 상품 전체가 다음 동기화 때 가격 변경 대상으로 잡힙니다.</p>
+  <div class="rate" style="margin-top:12px">
+    <div><label for="rEUR">EUR 환산값</label><input id="rEUR" inputmode="decimal" value="1550"></div>
+    <div><label for="rUSD">USD 환산값</label><input id="rUSD" inputmode="decimal" value="1450"></div>
+    <div><label for="rGBP">GBP 환산값</label><input id="rGBP" inputmode="decimal" value="1820"></div>
+  </div>
+  <p class="small" id="rateMsg" style="margin-top:8px" aria-live="polite"></p>
+  <div style="overflow-x:auto"><table class="items"><thead><tr><th>상품 (예시)</th><th>통화</th><th>외화 정가</th><th>원화 판매가</th></tr></thead><tbody id="items"></tbody></table></div>
+</section>
+
+<section class="docs" aria-labelledby="h-flow">
+  <h2 id="h-flow">결제부터 다운로드까지, 기존 출판사와 같은 흐름</h2>
+  <div class="flow">
+    <div>고객이 카페24에서 결제</div>
+    <div>연동 서버가 주문을 받아 출판사에 주문 전송</div>
+    <div>출판사가 준 파일 또는 다운로드 권한을 저장</div>
+    <div>마이페이지 디지털악보에 다운로드 표시</div>
+    <div>관리자 페이지에 판매·다운로드 내역 기록</div>
+  </div>
+  <p class="small" style="margin-top:10px">출판사마다 파일을 주는 방식이 다르기 때문에, 첫 주에 출판사 자료를 받아 위 3번 단계를 확정합니다. 기존 연동 시스템의 구조를 먼저 읽고 같은 방식에 맞춥니다.</p>
+</section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const N=100000,RATE=2;const nf=n=>n.toLocaleString('ko-KR');
+const dur=s=>s<60?`${Math.round(s)}초`:s<3600?`${Math.round(s/60)}분`:`${(s/3600).toFixed(1)}시간`;
+// 가짜 카탈로그: id -> 외화 가격(센트)
+let rnd=7;const r=()=>(rnd=(rnd*1103515245+12345)%2147483648)/2147483648;
+let today=new Map();for(let i=0;i<N;i++)today.set('P'+(100000+i),Math.round(800+r()*4200));
+let nextId=100000+N;
+$('#day').onclick=()=>{const t0=performance.now();const yesterday=today;const next=new Map(yesterday);
+ const ids=[...yesterday.keys()];const gone=60+Math.floor(r()*60),priced=200+Math.floor(r()*300),added=80+Math.floor(r()*120);
+ for(let i=0;i<gone;i++)next.delete(ids[Math.floor(r()*ids.length)]);
+ for(let i=0;i<priced;i++){const k=ids[Math.floor(r()*ids.length)];if(next.has(k))next.set(k,next.get(k)+50)}
+ for(let i=0;i<added;i++)next.set('P'+(nextId++),Math.round(800+r()*4200));
+ // 비교: 연동 서버가 하는 일
+ let nNew=0,nGone=0,nPrice=0;for(const[k,v]of next){const o=yesterday.get(k);if(o===undefined)nNew++;else if(o!==v)nPrice++}
+ for(const k of yesterday.keys())if(!next.has(k))nGone++;
+ today=next;const ms=performance.now()-t0;
+ $('#sNew').textContent=nf(nNew);$('#sGone').textContent=nf(nGone);$('#sPrice').textContent=nf(nPrice);
+ const all=today.size,diff=nNew+nGone+nPrice;$('#cAll').textContent=nf(all);$('#tAll').textContent=dur(all/RATE);$('#cDiff').textContent=nf(diff);$('#tDiff').textContent=dur(diff/RATE);$('#tCmp').textContent=`${Math.round(ms)}ms (상품 ${nf(all)}개)`};
+
+// 처음 등록: 체크포인트로 이어 가기
+let done=0,running=false,broken=false,timer=null;const BATCH=2500;
+$('#eta').textContent=dur(N/RATE);
+function log(t,c){$('#log').insertAdjacentHTML('afterbegin',`<li class="${c||''}">${t}</li>`)}
+function tick(){if(broken){running=false;clearInterval(timer);log(`${nf(done)}번째에서 연결이 끊겼습니다. 마지막 성공 지점을 저장해 두었습니다.`,'err');$('#bulk').textContent='이어서 등록';$('#bulk').disabled=false;$('#cut').disabled=true;return}
+ done=Math.min(N,done+BATCH);$('#pb').style.width=(done/N*100)+'%';$('#pt').firstChild.textContent=`${nf(done)} / ${nf(N)} · 예상 소요(초당 2회 가정) `;
+ if(done>=N){clearInterval(timer);running=false;log('10만 개 등록을 마쳤습니다. 이후로는 매일 바뀐 것만 반영합니다.','ok');$('#cut').disabled=true;$('#bulk').disabled=true;$('#bulk').textContent='등록 완료'}}
+$('#bulk').onclick=()=>{if(running)return;running=true;broken=false;$('#bulk').disabled=true;$('#cut').disabled=false;log(done?`${nf(done)}번째부터 이어서 등록합니다. 이미 올린 상품은 다시 보내지 않습니다.`:'등록을 시작합니다.');timer=setInterval(tick,120)};
+$('#cut').onclick=()=>{broken=true};
+
+// 가격 정책
+const ITEMS=[['현악 4중주 모음곡 (예시)','EUR',24.5],['재즈 피아노 연습곡 (예시)','USD',18.99],['합창 편곡집 (예시)','GBP',12.0],['관악 합주 파트보 (예시)','EUR',39.0],['기타 독주곡 (예시)','USD',9.99]];
+let prevRates={};
+function price(){const rates={EUR:+$('#rEUR').value,USD:+$('#rUSD').value,GBP:+$('#rGBP').value};
+ const bad=Object.entries(rates).filter(([,v])=>!(v>0));if(bad.length){$('#rateMsg').textContent=`${bad.map(b=>b[0]).join(', ')} 환산값은 0보다 큰 숫자여야 합니다. 저장하지 않았습니다.`;return}
+ const changed=Object.keys(rates).filter(k=>prevRates[k]&&prevRates[k]!==rates[k]);
+ $('#items').innerHTML=ITEMS.map(([n,c,p])=>{const won=Math.round(p*rates[c]/100)*100;return`<tr class="${changed.includes(c)?'chg':''}"><td>${n}</td><td>${c}</td><td class="num">${p.toFixed(2)}</td><td class="num">${nf(won)}원</td></tr>`}).join('');
+ if(changed.length){const cnt=Math.round(today.size*({EUR:.45,USD:.4,GBP:.15}[changed[0]]||.3));$('#rateMsg').textContent=`${changed.join(', ')} 환산값이 바뀌어, 해당 통화 상품 약 ${nf(cnt)}개가 다음 동기화의 가격 변경 대상이 됩니다(예시 비율).`}
+ prevRates=rates}
+['rEUR','rUSD','rGBP'].forEach(id=>$('#'+id).addEventListener('change',price));
+price();$('#day').click();
+</script>
+</body>
+</html>

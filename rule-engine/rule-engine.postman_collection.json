@@ -1,0 +1,109 @@
+{
+  "info": {
+    "name": "Rule Engine Judgement API (sample)",
+    "description": "Sample collection written for a proposal. Set baseUrl, apiKey and revokedKey in the collection variables, then run the folder. Each request has a test script that checks the status code and body.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://api.example.com" },
+    { "key": "apiKey", "value": "REPLACE_WITH_PARTNER_KEY" },
+    { "key": "revokedKey", "value": "REPLACE_WITH_REVOKED_KEY" }
+  ],
+  "item": [
+    {
+      "name": "1. Judge - normal values return PASS",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-API-Key", "value": "{{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/v1/judgements",
+        "body": { "mode": "raw", "raw": "{\n  \"document_id\": \"doc-2026-0001\",\n  \"moisture_pct\": 10.2,\n  \"ph\": 6.4,\n  \"lead_ppm\": 0.3,\n  \"shelf_life_days\": 540\n}" }
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "const b = pm.response.json();",
+        "pm.test('verdict is PASS', () => pm.expect(b.verdict).to.eql('PASS'));",
+        "pm.test('rule_version is present', () => pm.expect(b.rule_version).to.be.a('number'));",
+        "pm.test('no threshold values in response', () => pm.expect(JSON.stringify(b)).to.not.match(/\\\"(min|max)\\\"/));",
+        "pm.collectionVariables.set('lastJudgementId', b.judgement_id);"
+      ] } }]
+    },
+    {
+      "name": "2. Judge - out-of-range values return FAIL with reasons",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-API-Key", "value": "{{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/v1/judgements",
+        "body": { "mode": "raw", "raw": "{\n  \"moisture_pct\": 13.4,\n  \"ph\": 7.9,\n  \"lead_ppm\": 1.6,\n  \"shelf_life_days\": 120\n}" }
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "const b = pm.response.json();",
+        "pm.test('verdict is FAIL', () => pm.expect(b.verdict).to.eql('FAIL'));",
+        "pm.test('every non-PASS field has a reason_code', () => b.results.filter(r => r.result !== 'PASS').forEach(r => pm.expect(r.reason_code).to.be.a('string')));"
+      ] } }]
+    },
+    {
+      "name": "3. Judge - missing required field returns 422",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-API-Key", "value": "{{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/v1/judgements",
+        "body": { "mode": "raw", "raw": "{\n  \"ph\": 6.1,\n  \"lead_ppm\": \"0.2ppm\"\n}" }
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('422', () => pm.response.to.have.status(422));",
+        "const b = pm.response.json();",
+        "pm.test('code is INVALID_INPUT', () => pm.expect(b.code).to.eql('INVALID_INPUT'));",
+        "pm.test('lists REQUIRED and NOT_A_NUMBER', () => { const codes = b.errors.map(e => e.code); pm.expect(codes).to.include('REQUIRED'); pm.expect(codes).to.include('NOT_A_NUMBER'); });"
+      ] } }]
+    },
+    {
+      "name": "4. Judge - revoked key returns 401",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-API-Key", "value": "{{revokedKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/v1/judgements",
+        "body": { "mode": "raw", "raw": "{\n  \"moisture_pct\": 10.2,\n  \"ph\": 6.4,\n  \"lead_ppm\": 0.3\n}" }
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('401', () => pm.response.to.have.status(401));",
+        "pm.test('no verdict returned', () => pm.expect(pm.response.json().verdict).to.be.undefined);"
+      ] } }]
+    },
+    {
+      "name": "5. Rule table is not reachable with a partner key",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+        "url": "{{baseUrl}}/v1/rules"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('403 or 404', () => pm.expect(pm.response.code).to.be.oneOf([403, 404]));"
+      ] } }]
+    },
+    {
+      "name": "6. Get the last judgement",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+        "url": "{{baseUrl}}/v1/judgements/{{lastJudgementId}}"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('same id', () => pm.expect(pm.response.json().judgement_id).to.eql(pm.collectionVariables.get('lastJudgementId')));"
+      ] } }]
+    }
+  ]
+}

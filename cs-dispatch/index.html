@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>외주 CS와 제조 현장 실시간 회신 시연</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#EDF0F7;--sheet:#fff;--ink:#17224F;--mute:#5A6485;--line:#C9D0E3;--mark:#F0A202;--markink:#8A5A00;--ok:#12805C;--stop:#C23B22;--alert:#FFF1CC}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;word-break:keep-all}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+p{margin:0}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px 72px}
+header{padding:42px 0 26px;max-width:48em}
+h1{font-size:clamp(26px,4.2vw,40px);line-height:1.22;letter-spacing:-.025em;margin:0 0 14px}
+h2{font-size:19px;margin:0 0 2px}
+h3{font-size:15px;margin:16px 0 6px}
+.lead{font-size:17px}
+.small{font-size:13px;color:var(--mute)}
+ol.try{margin:14px 0 8px;padding-left:1.3em}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:3px;padding:18px 20px 20px}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);margin-bottom:6px}
+label{display:block;font-size:13px;font-weight:500;margin-top:10px}
+input,select,textarea{width:100%;min-height:38px;border:1.5px solid var(--line);border-radius:5px;padding:6px 9px;background:#fff}
+textarea{min-height:64px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.seg{display:flex;gap:6px;margin-top:8px}
+.seg button{flex:1;height:38px;border:1.5px solid var(--ink);background:#fff;border-radius:6px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.btn{min-height:40px;border:0;border-radius:6px;padding:0 14px;background:var(--ink);color:#fff;font-weight:500}
+.btn.line{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.sm{min-height:30px;padding:0 10px;font-size:13px}
+.btn.big{min-height:52px;font-size:16px}
+.paste{margin-top:6px;border:2px dashed var(--line);border-radius:6px;padding:12px;text-align:center;font-size:13px;color:var(--mute);min-height:70px}
+.paste:focus{border-color:var(--ink);outline:none}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:4px;border:1px solid var(--line);cursor:zoom-in}
+.msg{font-size:13px;font-weight:500;margin-top:8px;min-height:1.2em}
+.msg.ok{color:var(--ok)}.msg.err{color:var(--stop)}
+.list{list-style:none;margin:8px 0 0;padding:0}
+.list li{border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+.st{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:#E3E7F2;margin-left:6px}
+.st.wait{background:var(--alert);color:var(--markink)}.st.done{background:#DDF3EA;color:var(--ok)}.st.late{background:#F9DDD7;color:var(--stop)}
+.device{background:#20263F;border-radius:18px;padding:14px;color:#fff}
+.device .screen{background:#fff;color:var(--ink);border-radius:8px;padding:14px;min-height:420px}
+.devhead{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:10px;gap:8px;flex-wrap:wrap}
+.unlock{display:grid;place-items:center;text-align:center;gap:10px;padding:40px 10px}
+.card{border:2px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.card.new{border-color:var(--mark);background:var(--alert);animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 6px rgba(240,162,2,.25)}}
+.card h4{margin:0 0 4px;font-size:16px}
+.card .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.card .acts button{min-height:52px;border-radius:6px;border:1.5px solid var(--ink);background:#fff;font-weight:700;font-size:14px}
+.card .acts button.pick{background:var(--ink);color:#fff}
+.kv{font-size:13px;color:var(--mute)}
+.admin{margin-top:22px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:12.5px;background:#F6F7FB;white-space:nowrap}
+.scrollx{overflow-x:auto;border:1px solid var(--line);border-radius:3px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:14px}
+.warn{color:var(--stop);font-weight:700}
+dialog{border:0;padding:0;background:transparent;max-width:92vw}
+dialog img{max-width:92vw;max-height:86vh;display:block;touch-action:pinch-zoom}
+dialog::backdrop{background:rgba(10,14,30,.8)}
+.docs{margin-top:44px;max-width:56em}
+.docs ul{padding-left:1.2em}
+@media(max-width:960px){.grid,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.card.new{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>외주 CS가 올린 요청이 현장 태블릿에 바로 뜨고, 확인할 때까지 소리로 알립니다</h1>
+  <p class="lead">공고에 적어 주신 세 사람의 화면을 한 페이지에 나란히 놓았습니다. 왼쪽에서 요청을 등록하면 오른쪽 현장 화면에 바로 나타나고, 현장에서 버튼을 누르면 왼쪽에 결과가 돌아옵니다.</p>
+  <ol class="try">
+    <li>오른쪽 현장 화면에서 <b>알림 켜기</b>를 한 번 누릅니다. 브라우저는 사람이 한 번 누르기 전에는 소리를 낼 수 없어서, 현장 기기는 출근 후 한 번 눌러 두는 방식으로 만듭니다.</li>
+    <li>왼쪽에서 상담원 이름을 넣고 불량 판정 요청을 보냅니다. 캡처한 사진은 사진 칸을 누르고 Ctrl+V로 붙여 넣으면 됩니다.</li>
+    <li>현장에서 15초 동안 응답하지 않으면 다시 알리고, 아래 본사 관리자 화면에 지연 경고가 뜹니다. 실제 기준 시간은 정해 주시는 값으로 씁니다.</li>
+  </ol>
+  <p class="small">고객 정보와 상품은 모두 지어낸 예시입니다. 브라우저 안에서만 동작하고 새로 고치면 처음 상태로 돌아갑니다.</p>
+</header>
+
+<div class="grid">
+  <section class="sheet" aria-labelledby="h-cs">
+    <span class="tag">외주 CS · 공용 ID로 로그인</span>
+    <h2 id="h-cs">요청 등록</h2>
+    <div id="csBlocked" class="msg err" hidden>이 외주 CS 계정은 본사에서 차단했습니다. 새 계정을 받아 주세요.</div>
+    <form id="csForm" novalidate>
+      <div class="two">
+        <div><label for="writer">작성자 (상담원 이름) *</label><input id="writer" autocomplete="off" placeholder="예: 김상담"></div>
+        <div><label for="target">받을 현장 기기 *</label><select id="target"></select></div>
+      </div>
+      <div class="seg" role="group" aria-label="요청 유형">
+        <button type="button" data-type="defect" aria-pressed="true">불량 판정 요청</button>
+        <button type="button" data-type="ship" aria-pressed="false">배송 일정 확인</button>
+      </div>
+      <div id="fDefect">
+        <label for="title">제목 *</label><input id="title" value="세척기 하단 물샘 문의">
+        <label for="symptom">증상 *</label><textarea id="symptom">사용 2주 차, 하단 배수 쪽에서 물이 샌다고 하십니다.</textarea>
+        <label>제품 사진 (여러 장, Ctrl+V로 붙여넣기 가능)</label>
+        <div class="paste" id="paste" tabindex="0" role="button" aria-label="사진 붙여넣기 칸. 누른 뒤 Ctrl+V 또는 Enter로 파일 선택">여기를 누르고 <b>Ctrl+V</b> · 또는 Enter로 파일 선택<br><span class="small">사진이 없으면 예시 사진 한 장이 붙습니다.</span></div>
+        <input type="file" id="file" accept="image/*" multiple hidden>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+      <div id="fShip" hidden>
+        <div class="two">
+          <div><label for="cname">고객 성함 *</label><input id="cname" value="홍길동"></div>
+          <div><label for="cphone">연락처 *</label><input id="cphone" value="000-0000-0000" inputmode="tel"></div>
+          <div><label for="order">주문번호 *</label><input id="order" value="ORD-20261203-0042"></div>
+          <div><label for="waybill">운송장번호</label><input id="waybill" value="0000-1111-2222"></div>
+          <div><label for="wdate">운송장 등록일</label><input id="wdate" type="date" value="2026-12-01"></div>
+          <div><label for="pdate">고객에게 안내한 배송일</label><input id="pdate" type="date" value="2026-12-03"></div>
+        </div>
+        <label for="ask">문의 내용 *</label><textarea id="ask">안내받은 날짜가 지났는데 아직 출고 안 됐다고 하십니다.</textarea>
+      </div>
+      <button class="btn big" style="width:100%;margin-top:14px">현장으로 보내기</button>
+      <p class="msg" id="csMsg" role="status"></p>
+    </form>
+    <h3>내가 보낸 요청 <span class="small">결과가 오면 여기서 바로 바뀝니다</span></h3>
+    <ul class="list" id="csList"><li class="small">아직 보낸 요청이 없습니다.</li></ul>
+  </section>
+
+  <section aria-labelledby="h-field">
+    <div class="device">
+      <div class="devhead"><span id="h-field"><b>현장 태블릿</b> · <span id="devName"></span> · 로그인 없이 기기 전용 주소로 접속</span><span id="conn">● 연결됨</span></div>
+      <div class="screen" id="screen">
+        <div class="unlock" id="unlock">
+          <p><b>알림 소리를 켜야 새 요청을 놓치지 않습니다.</b><br><span class="small">출근 후 한 번만 누르면 됩니다. 화면 꺼짐도 함께 막습니다.</span></p>
+          <button class="btn big" id="unlockBtn">알림 켜기</button>
+        </div>
+        <div id="feed" hidden></div>
+      </div>
+    </div>
+    <p class="small" style="margin-top:8px">현장 기기 선택: <select id="devSel" style="width:auto;min-height:30px"></select> 다른 기기로 바꾸면 그 기기로 온 요청만 보입니다.</p>
+  </section>
+</div>
+
+<section class="sheet admin" aria-labelledby="h-admin">
+  <span class="tag">본사 관리자 · 관리자 ID로 로그인</span>
+  <h2 id="h-admin">전체 이력과 계정 관리</h2>
+  <p class="small">외주 CS 계정에는 이 메뉴와 전체 내려받기가 보이지 않습니다.</p>
+  <div id="alerts"></div>
+  <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+    <button class="btn line sm" id="csv">CSV 내려받기</button>
+    <button class="btn line sm" id="age">완료 30일이 지난 것으로 보기</button>
+  </div>
+  <div class="scrollx"><table><thead><tr><th>번호</th><th>등록</th><th>유형</th><th>작성자</th><th>받은 기기</th><th>내용</th><th>고객</th><th>결과</th><th>처리 기기 · 시각</th></tr></thead><tbody id="all"><tr><td colspan="9" class="small">아직 요청이 없습니다.</td></tr></tbody></table></div>
+  <div class="cols">
+    <div><h3>외주 CS 계정</h3><ul class="list" id="csAcc"></ul></div>
+    <div><h3>현장 기기 주소</h3><ul class="list" id="devAcc"></ul></div>
+    <div><h3>응답 기준 시간</h3><p class="small">이 시간 안에 현장 응답이 없으면 현장에 다시 알리고 관리자에게 경고합니다. 시연에서는 15초로 줄였습니다.</p></div>
+  </div>
+</section>
+
+<section class="docs" aria-labelledby="h-docs">
+  <h2 id="h-docs">이 시연이 보여 드리는 구현 방법</h2>
+  <ul>
+    <li><b>1초 안에 표시:</b> 현장 기기는 서버와 연결을 열어 두고(SSE) 새 요청을 바로 받습니다. 연결이 끊기면 스스로 다시 붙고, 끊긴 동안 놓친 요청을 다시 받아 옵니다.</li>
+    <li><b>반복 소리 알림:</b> 확인을 누를 때까지 소리를 반복합니다. 브라우저는 첫 터치 전에는 소리를 막기 때문에 출근 후 '알림 켜기'를 한 번 누르게 하고, 화면 꺼짐 방지(Wake Lock)도 함께 켭니다.</li>
+    <li><b>현장 접속:</b> 기기마다 추측할 수 없는 긴 주소를 발급하고, 처리한 기기를 자동으로 기록합니다. 기기를 잃어버리면 관리자 화면에서 주소를 폐기합니다.</li>
+    <li><b>개인정보:</b> 완료 30일 뒤 고객 성함과 연락처를 지우고 「정리됨」으로 표시하는 작업이 매일 자동으로 돕니다.</li>
+  </ul>
+</section>
+</div>
+
+<dialog id="zoom"><img id="zoomImg" alt="첨부 사진 확대"></dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LIMIT=15000;
+const DEVICES=[{id:'d1',name:'1공장 검사대 태블릿',url:'/f/k3Vq9…',live:true},{id:'d2',name:'물류창고 PC',url:'/f/Zt81p…',live:true}];
+const ACC=[{id:'cs-agency-a',name:'외주 CS (현재 업체)',live:true}];
+const OUT={defect:['불량 맞음 · 교환','불량 아님','사진 더 필요'],ship:['오늘 출고','내일 출고','재고 확인 중']};
+let reqs=[],seq=0,type='defect',photos=[],dev='d1',audio=null,armed=false,aged=false;
+const now=()=>new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+
+function fillDevices(){const o=DEVICES.filter(d=>d.live).map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('');$('#target').innerHTML=o;$('#devSel').innerHTML=o;$('#devSel').value=dev;$('#devName').textContent=DEVICES.find(d=>d.id===dev)?.name||'폐기된 기기'}
+document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{type=b.dataset.type;document.querySelectorAll('[data-type]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#fDefect').hidden=type!=='defect';$('#fShip').hidden=type!=='ship'});
+
+// 사진 붙여넣기
+function addFiles(files){for(const f of files)if(f.type.startsWith('image/'))photos.push(URL.createObjectURL(f));drawThumbs()}
+function drawThumbs(){$('#thumbs').innerHTML=photos.map(u=>`<img src="${u}" alt="첨부 사진">`).join('')}
+$('#paste').addEventListener('paste',e=>{e.preventDefault();addFiles([...e.clipboardData.files])});
+$('#paste').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}});
+$('#paste').addEventListener('click',()=>$('#paste').focus());
+$('#file').onchange=e=>addFiles(e.target.files);
+function samplePhoto(){const c=document.createElement('canvas');c.width=480;c.height=360;const g=c.getContext('2d');g.fillStyle='#d9dde8';g.fillRect(0,0,480,360);g.fillStyle='#8a93ad';g.fillRect(90,70,300,220);g.fillStyle='#5aa0d8';g.beginPath();g.ellipse(250,300,70,22,0,0,7);g.fill();g.fillStyle='#17224F';g.font='20px sans-serif';g.fillText('예시 사진 · 하단 물샘',140,40);return c.toDataURL('image/png')}
+
+$('#csForm').onsubmit=e=>{e.preventDefault();
+ if(!ACC.some(a=>a.live))return;
+ const v=id=>$('#'+id).value.trim();
+ const need=['writer',...(type==='defect'?['title','symptom']:['cname','cphone','order','ask'])].filter(id=>!v(id));
+ if(need.length){const m=$('#csMsg');m.className='msg err';m.textContent='빠진 칸이 있습니다: '+need.map(id=>document.querySelector(`label[for=${id}]`).textContent.replace(' *','')).join(', ');$('#'+need[0]).focus();return}
+ const r={no:++seq,type,writer:v('writer'),dev:$('#target').value,at:now(),t0:Date.now(),status:'wait',
+  title:type==='defect'?v('title'):`배송 확인 · ${v('order')}`,body:type==='defect'?v('symptom'):v('ask'),
+  photos:type==='defect'?(photos.length?photos:[samplePhoto()]):[],cust:type==='ship'?{name:v('cname'),phone:v('cphone'),order:v('order'),waybill:v('waybill'),wdate:v('wdate'),pdate:v('pdate')}:null,
+  result:null,memo:'',by:null,doneAt:null,late:false,seen:false};
+ reqs.unshift(r);photos=[];drawThumbs();const m=$('#csMsg');m.className='msg ok';m.textContent=`${r.no}번 요청을 보냈습니다. 현장 응답을 기다리는 중입니다.`;
+ setTimeout(drawAll,300)};
+
+// 현장
+$('#unlockBtn').onclick=async()=>{audio=new (window.AudioContext||window.webkitAudioContext)();await audio.resume();armed=true;$('#unlock').hidden=true;$('#feed').hidden=false;
+ try{if('wakeLock'in navigator)await navigator.wakeLock.request('screen')}catch(_){} drawAll()};
+function beep(strong){if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=strong?1320:880;g.gain.setValueAtTime(.0001,audio.currentTime);g.gain.exponentialRampToValueAtTime(strong?.25:.12,audio.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.35);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.4)}
+$('#devSel').onchange=e=>{dev=e.target.value;fillDevices();drawAll()};
+function drawFeed(){
+ const mine=reqs.filter(r=>r.dev===dev);
+ $('#feed').innerHTML=mine.length?mine.map(r=>{const isNew=r.status!=='done'&&!r.seen;return`<div class="card${isNew?' new':''}" data-no="${r.no}">
+  <h4>${r.no}. ${esc(r.title)} ${r.late&&r.status!=='done'?'<span class="st late">응답 지연</span>':''}${r.status==='done'?`<span class="st done">${esc(r.result)}</span>`:''}</h4>
+  <p class="kv">${r.type==='defect'?'불량 판정':'배송 일정'} · ${esc(r.writer)} · ${r.at}</p>
+  <p style="margin-top:4px">${esc(r.body)}</p>
+  ${r.cust?`<p class="kv">주문 ${esc(r.cust.order)} · 운송장 ${esc(r.cust.waybill||'-')} · 안내일 ${esc(r.cust.pdate||'-')}</p>`:''}
+  ${r.photos.length?`<div class="thumbs">${r.photos.map(u=>`<img src="${u}" alt="첨부 사진" data-zoom>`).join('')}</div>`:''}
+  ${isNew?`<button class="btn" data-seen style="margin-top:10px;width:100%">확인 (소리 끄기)</button>`:''}
+  <div class="acts">${OUT[r.type].map(o=>`<button data-out="${esc(o)}"${r.result===o?' class="pick"':''}>${esc(o)}</button>`).join('')}</div>
+  <input data-memo placeholder="한 줄 메모 (선택)" value="${esc(r.memo)}" style="margin-top:6px">
+  ${r.status==='done'?`<p class="kv" style="margin-top:4px">처리 ${r.doneAt} · 잘못 눌렀으면 다른 버튼을 다시 누르면 고쳐집니다.</p>`:''}</div>`}).join(''):'<p class="small">이 기기로 온 요청이 없습니다.</p>'}
+$('#feed').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const r=reqs.find(x=>x.no==c.dataset.no);
+ if(e.target.matches('[data-zoom]')){$('#zoomImg').src=e.target.src;$('#zoom').showModal();return}
+ if(e.target.matches('[data-seen]')){r.seen=true;drawAll();return}
+ if(e.target.dataset.out){r.seen=true;r.result=e.target.dataset.out;r.memo=c.querySelector('[data-memo]').value.trim();r.status='done';r.by=DEVICES.find(d=>d.id===dev).name;r.doneAt=now();r.doneTs=Date.now();drawAll()}});
+$('#zoom').onclick=()=>$('#zoom').close();
+document.addEventListener('click',e=>{if(e.target.matches('#thumbs img, #csList img')){$('#zoomImg').src=e.target.src;$('#zoom').showModal()}});
+
+// 관리자
+function drawAdmin(){
+ const late=reqs.filter(r=>r.late&&r.status!=='done');
+ $('#alerts').innerHTML=late.map(r=>`<p class="warn">지연 경고: ${r.no}번 요청에 ${Math.round((Date.now()-r.t0)/1000)}초째 응답이 없습니다 (${esc(DEVICES.find(d=>d.id===r.dev)?.name)}).</p>`).join('');
+ $('#all').innerHTML=reqs.length?reqs.map(r=>{const cust=r.cust?(r.cust.name==='정리됨'?'「정리됨」':`${esc(r.cust.name)} · ${esc(r.cust.phone)}`):'-';
+  return`<tr><td>${r.no}</td><td>${r.at}</td><td>${r.type==='defect'?'불량':'배송'}</td><td>${esc(r.writer)}</td><td>${esc(DEVICES.find(d=>d.id===r.dev)?.name)}</td><td>${esc(r.title)}</td><td>${cust}</td><td>${r.result?esc(r.result)+(r.memo?' · '+esc(r.memo):''):'<span class="st wait">대기</span>'}</td><td>${r.by?esc(r.by)+' · '+r.doneAt:'-'}</td></tr>`}).join(''):'<tr><td colspan="9" class="small">아직 요청이 없습니다.</td></tr>';
+ $('#csAcc').innerHTML=ACC.map((a,i)=>`<li>${esc(a.name)} <span class="small">${a.id}</span> ${a.live?`<button class="btn line sm" data-block="${i}">차단</button>`:'<span class="st late">차단됨</span>'}</li>`).join('')+(ACC.some(a=>a.live)?'':'<li><button class="btn line sm" data-issue>새 업체 계정 발급</button> <span class="small">이력은 그대로 이어집니다.</span></li>');
+ $('#devAcc').innerHTML=DEVICES.map((d,i)=>`<li>${esc(d.name)} <span class="small mono">${d.url}</span> ${d.live?`<button class="btn line sm" data-kill="${i}">주소 폐기</button>`:'<span class="st late">폐기됨</span>'}</li>`).join('')}
+$('.admin').addEventListener('click',e=>{const t=e.target;
+ if(t.dataset.block!==undefined){ACC[t.dataset.block].live=false;const off=!ACC.some(a=>a.live);$('#csForm').hidden=off;$('#csBlocked').hidden=!off;drawAdmin()}
+ if(t.matches('[data-issue]')){ACC.push({id:'cs-agency-'+(ACC.length+1),name:'외주 CS (새 업체)',live:true});$('#csForm').hidden=false;$('#csBlocked').hidden=true;drawAdmin()}
+ if(t.dataset.kill!==undefined){const d=DEVICES[t.dataset.kill];if(DEVICES.filter(x=>x.live).length<2){alertMsg('기기 하나는 남겨 두어야 시연을 이어 갈 수 있습니다.');return}d.live=false;if(dev===d.id)dev=DEVICES.find(x=>x.live).id;fillDevices();drawAll()}});
+function alertMsg(t){$('#alerts').insertAdjacentHTML('afterbegin',`<p class="small">${esc(t)}</p>`)}
+$('#age').onclick=()=>{let n=0;reqs.forEach(r=>{if(r.status==='done'&&r.cust&&r.cust.name!=='정리됨'){r.cust.name='정리됨';r.cust.phone='정리됨';n++}});alertMsg(n?`완료 30일이 지난 요청 ${n}건의 고객 성함과 연락처를 지웠습니다.`:'지울 대상이 없습니다. 배송 일정 요청을 보내고 현장에서 처리한 뒤 눌러 보세요.');drawAdmin()};
+$('#csv').onclick=()=>{const rows=[['번호','등록','유형','작성자','받은 기기','내용','고객','결과','메모','처리 기기','처리 시각'],...reqs.map(r=>[r.no,r.at,r.type,r.writer,DEVICES.find(d=>d.id===r.dev)?.name,r.title,r.cust?r.cust.name:'',r.result||'대기',r.memo,r.by||'',r.doneAt||''])];
+ const csv='﻿'+rows.map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='requests-demo.csv';a.click()};
+
+function drawCs(){$('#csList').innerHTML=reqs.length?reqs.map(r=>`<li><b>${r.no}. ${esc(r.title)}</b> ${r.status==='done'?`<span class="st done">${esc(r.result)}</span>`:r.late?'<span class="st late">응답 지연</span>':'<span class="st wait">현장 확인 중</span>'}<div class="kv">${esc(r.writer)} · ${r.at}${r.memo?' · 현장 메모: '+esc(r.memo):''}</div></li>`).join(''):'<li class="small">아직 보낸 요청이 없습니다.</li>'}
+function drawAll(){if(armed)drawFeed();drawCs();drawAdmin()}
+
+// 반복 알림과 지연 감시
+setInterval(()=>{let changed=false;
+ for(const r of reqs){if(r.status==='done')continue;
+  if(!r.late&&Date.now()-r.t0>LIMIT){r.late=true;changed=true}}
+ const pending=reqs.filter(r=>r.dev===dev&&r.status!=='done'&&!r.seen);
+ if(armed&&pending.length)beep(pending.some(r=>r.late));
+ if(changed)drawAll();else if(reqs.some(r=>r.late&&r.status!=='done'))drawAdmin()},2000);
+
+fillDevices();drawAll();
+</script>
+</body>
+</html>

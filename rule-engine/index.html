@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>기준표 판정 API 시연 (PASS · REVIEW · FAIL)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#EDF0F7;--sheet:#fff;--ink:#17224F;--mute:#5A6485;--line:#C9D0E3;--mark:#F0A202;--markink:#8A5A00;--ok:#12805C;--stop:#C23B22;--code:#E6EAF7;--rev:#9A5B00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.65 "IBM Plex Sans KR",system-ui,sans-serif;word-break:keep-all}
+code,pre,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+p{margin:0}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 72px}
+header{padding:44px 0 28px;max-width:48em}
+h1{font-size:clamp(27px,4.4vw,42px);line-height:1.22;letter-spacing:-.025em;margin:0 0 14px;font-weight:700}
+h2{font-size:20px;line-height:1.35;margin:0 0 4px;font-weight:700}
+h3{font-size:15px;margin:0 0 8px;font-weight:700}
+.lead{font-size:17px}
+.small{font-size:13px;color:var(--mute)}
+ol.try{margin:16px 0 10px;padding-left:1.3em}
+.work{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:3px;padding:20px 22px 22px}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);margin-bottom:8px}
+.scrollx{overflow-x:auto;border:1px solid var(--line);border-radius:3px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--sheet)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:500;color:var(--mute);font-size:12.5px;background:#F6F7FB;white-space:nowrap}
+td input{width:76px;height:34px;border:1.5px solid var(--line);border-radius:5px;padding:0 8px;text-align:right;background:#fff}
+td input.txt{width:100%;min-width:180px;text-align:left}
+td input:focus{border-color:var(--ink)}
+td input.dirty{border-color:var(--mark);background:#FFF8E6}
+td.unit{color:var(--mute);font-size:13px}
+.row-actions{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.btn{height:38px;border:0;border-radius:6px;padding:0 14px;background:var(--ink);color:#fff;font-weight:500;white-space:nowrap}
+.btn.line{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.sm{height:30px;padding:0 10px;font-size:13px}
+.msg{font-size:13px;font-weight:500}
+.msg.ok{color:var(--ok)}.msg.err{color:var(--stop)}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.block{margin-top:22px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:12px 0}
+.form label{display:block;font-size:13px;font-weight:500}
+.form input,.form select{width:100%;height:36px;border:1.5px solid var(--line);border-radius:5px;padding:0 8px;background:#fff}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.code{background:var(--ink);color:var(--code);border-radius:3px;padding:12px 16px;font-size:12.5px;line-height:1.65;overflow-x:auto;margin:0;white-space:pre;min-height:120px}
+.verdict{display:flex;align-items:center;gap:12px;margin:14px 0 10px;font-weight:700}
+.badge{font-family:"IBM Plex Mono",monospace;font-size:20px;padding:4px 14px;border-radius:4px;color:#fff;background:var(--mute)}
+.badge.PASS{background:var(--ok)}.badge.REVIEW{background:var(--rev)}.badge.FAIL{background:var(--stop)}.badge.ERR{background:#444}
+.status{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--mute)}
+.reasons{list-style:none;margin:0 0 12px;padding:0;font-size:14px}
+.reasons li{padding:6px 0;border-top:1px solid var(--line);display:flex;gap:10px}
+.reasons b{font-family:"IBM Plex Mono",monospace;font-size:12px;min-width:62px}
+.r-PASS{color:var(--ok)}.r-REVIEW{color:var(--rev)}.r-FAIL{color:var(--stop)}
+.checks{list-style:none;margin:14px 0 0;padding:0;counter-reset:c}
+.checks li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.checks li::before{counter-increment:c;content:counter(c);width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:13px;font-weight:700}
+.checks li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#fff}
+.checks .res{grid-column:2/-1;font-size:13px;color:var(--mute)}
+.checks li.done .res{color:var(--ok)}
+.docs{margin-top:52px}
+.docs>p{max-width:48em;margin-bottom:16px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.cols .sheet{border-top-width:2px}
+.cols ul{margin:6px 0 0;padding-left:1.2em;font-size:14px}
+.docs a{color:var(--ink);font-weight:700}
+footer{margin-top:40px}
+@media(max-width:960px){.work,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.form{grid-template-columns:minmax(0,1fr)}.sheet{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>AI가 뽑은 값을 기준표와 맞춰 보고 PASS · REVIEW · FAIL로 돌려줍니다</h1>
+  <p class="lead">판정 API가 갖춰야 할 다섯 가지를 미리 눌러 보실 수 있게 만든 시연입니다. 왼쪽은 운영 담당자가 엑셀처럼 고치는 기준표, 오른쪽은 외부 시스템(예: AI 엔진을 만든 협력사)이 부르는 판정 API입니다.</p>
+  <ol class="try">
+    <li>오른쪽에서 <b>경계값</b> 예시를 보내 봅니다. 수분 함량이 기준을 조금 넘어 REVIEW가 나옵니다.</li>
+    <li>왼쪽 기준표에서 수분 함량 최대값을 12.0에서 12.5로 고쳐 저장하고, 같은 요청을 다시 보냅니다. PASS로 바뀝니다.</li>
+    <li>협력사 키로 기준표를 직접 읽어 봅니다. 403으로 막힙니다.</li>
+    <li>아래 확인표의 버튼을 차례로 누르면 다섯 가지가 한 번에 확인됩니다.</li>
+  </ol>
+  <p class="small">항목과 숫자는 모두 지어낸 예시입니다. 실제 기준표와 판정 조건은 착수 전에 받아서 맞춥니다. 브라우저 안에서만 동작하고, 새로 고치면 처음 상태로 돌아갑니다.</p>
+</header>
+
+<div class="work">
+  <section class="sheet" aria-labelledby="h-rules">
+    <span class="tag">운영 담당자 화면 · DB 표 편집기(예: Supabase)와 같은 방식</span>
+    <h2 id="h-rules">기준표 (Rule Table)</h2>
+    <p class="small">칸을 고치고 저장하면 다음 판정부터 바로 반영됩니다. 서버를 다시 배포하지 않습니다. 최소값이 최대값보다 크면 DB가 저장을 거절합니다.</p>
+    <div class="scrollx" style="margin-top:12px">
+      <table>
+        <thead><tr><th>항목</th><th>최소</th><th>최대</th><th>검토 여유</th><th></th><th>필수</th><th>기준을 못 맞췄을 때 안내 문구</th></tr></thead>
+        <tbody id="ruleRows"></tbody>
+      </table>
+    </div>
+    <div class="row-actions">
+      <button class="btn" id="save">저장</button>
+      <button class="btn line" id="discard">고친 칸 되돌리기</button>
+      <span class="msg" id="saveMsg" role="status"></span>
+    </div>
+    <p class="small" style="margin-top:8px">검토 여유: 기준을 벗어났지만 이 폭 안이면 FAIL 대신 REVIEW로 판정합니다.</p>
+    <div class="block">
+      <h3>변경 이력 <span class="small" id="ver"></span></h3>
+      <ul class="hist" id="hist"><li class="small">아직 고친 값이 없습니다.</li></ul>
+    </div>
+  </section>
+
+  <section class="sheet" aria-labelledby="h-api">
+    <span class="tag">외부 협력사 시스템 쪽 · REST API</span>
+    <h2 id="h-api">판정 API</h2>
+    <p class="small">AI 엔진이 문서에서 뽑은 값을 JSON으로 보내면 판정과 항목별 사유가 돌아옵니다. 응답에는 기준 수치를 싣지 않아서, 응답을 모아도 기준표를 알아낼 수 없습니다.</p>
+    <div class="presets" role="group" aria-label="예시 요청">
+      <button class="btn line sm" data-preset="pass">정상값</button>
+      <button class="btn line sm" data-preset="edge">경계값</button>
+      <button class="btn line sm" data-preset="fail">불합격값</button>
+      <button class="btn line sm" data-preset="missing">필수값 누락</button>
+      <button class="btn line sm" data-preset="bad">숫자 칸에 글자</button>
+    </div>
+    <div class="form" id="inForm"></div>
+    <div class="form">
+      <div><label for="key">API 키</label>
+        <select id="key"><option value="partner">협력사 키 (정상)</option><option value="revoked">폐기한 키</option><option value="none">키 없음</option></select></div>
+      <div style="display:flex;gap:8px;align-items:end">
+        <button class="btn" id="send" style="flex:1">판정 요청 보내기</button>
+      </div>
+    </div>
+    <div class="row-actions" style="margin-top:0">
+      <button class="btn line sm" id="peek">협력사 키로 기준표 직접 읽기</button>
+      <button class="btn line sm" id="revoke">협력사 키 폐기</button>
+      <span class="small" id="keyState">협력사 키: 사용 중</span>
+    </div>
+    <div class="verdict" aria-live="polite"><span class="badge" id="badge">—</span><span class="status" id="stat">아직 보낸 요청이 없습니다.</span></div>
+    <ul class="reasons" id="reasons"></ul>
+    <h3>주고받은 내용</h3>
+    <pre class="code" id="wire">요청을 보내면 여기에 보입니다.</pre>
+  </section>
+</div>
+
+<section class="sheet" style="margin-top:24px" aria-labelledby="h-chk">
+  <h2 id="h-chk">판정 API에서 꼭 확인할 다섯 가지</h2>
+  <p class="small">버튼을 누르면 위 화면에서 해당 장면을 그대로 실행하고 결과를 적습니다. 납품 때는 같은 항목을 자동 테스트로 만들어 함께 드립니다.</p>
+  <ul class="checks" id="checks"></ul>
+</section>
+
+<section class="docs" aria-labelledby="h-docs">
+  <h2 id="h-docs">이렇게 만들고, 이것을 드립니다</h2>
+  <p>원본 기준표는 고객사 명의 DB(예: Supabase) 안에서도 외부에 열리지 않는 별도 스키마에 둡니다. 판정 서버는 그 표를 읽기만 하는 전용 DB 계정으로 붙고, 외부 협력사에는 판정 API 키 하나만 드립니다.</p>
+  <div class="cols">
+    <div class="sheet"><h3>데이터 (Supabase · PostgreSQL)</h3><ul>
+      <li><code>rule_engine.rules</code>: 기준표. 최소≤최대, 여유≥0 같은 조건을 DB 제약으로 걸어 입력 실수를 막습니다.</li>
+      <li><code>rule_engine.rule_history</code>: 누가 언제 무엇을 얼마에서 얼마로 바꿨는지 트리거가 자동으로 남깁니다.</li>
+      <li><code>rule_engine.api_keys</code>: 키는 해시로만 저장하고 폐기 시각을 남깁니다.</li>
+      <li><code>rule_engine.judgements</code>: 판정 요청과 결과, 그때의 기준표 버전.</li>
+    </ul></div>
+    <div class="sheet"><h3>판정 서버 (예: Python FastAPI)</h3><ul>
+      <li><code>POST /v1/judgements</code>: 판정. 200, 401, 422, 429를 구분해 돌려줍니다.</li>
+      <li>기준표를 읽지 못하면 판정을 추측하지 않고 503으로 거절합니다.</li>
+      <li><code>GET /v1/judgements/{id}</code>: 지난 판정 다시 보기.</li>
+      <li>기준표를 읽는 API는 만들지 않습니다. 시연의 403은 그 경로를 막아 둔 모습입니다.</li>
+      <li>키마다 분당 호출 수를 제한합니다.</li>
+    </ul></div>
+    <div class="sheet"><h3>함께 드리는 문서</h3><ul>
+      <li><a href="api-docs.html">API 명세서 예시 (OpenAPI, 외부 협력사용 영문)</a></li>
+      <li><a href="rule-engine.postman_collection.json" download>Postman 컬렉션 예시 내려받기</a>: 성공, 누락, 폐기 키, 기준표 접근 차단을 검사 스크립트와 함께 넣었습니다.</li>
+      <li>기준표 고치는 방법(화면 캡처), 배포·백업·복구 안내서.</li>
+    </ul></div>
+  </div>
+</section>
+
+<footer class="small">제안용 시연 화면입니다. 실제 서비스와 연결되어 있지 않습니다.</footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// 지어낸 예시 기준표: 원료 시험성적서에서 AI가 뽑는 값
+const RULES=[
+ {key:'moisture_pct',name:'수분 함량',unit:'%',min:8.0,max:12.0,tol:0.5,req:true,msg:'수분 함량이 기준 범위를 벗어났습니다.'},
+ {key:'ph',name:'pH',unit:'',min:5.5,max:7.5,tol:0.2,req:true,msg:'pH가 기준 범위를 벗어났습니다.'},
+ {key:'lead_ppm',name:'납 (Pb)',unit:'ppm',min:0,max:1.0,tol:0,req:true,msg:'납 함량이 허용치를 넘었습니다.'},
+ {key:'shelf_life_days',name:'남은 유통기한',unit:'일',min:180,max:3650,tol:30,req:false,msg:'남은 유통기한이 짧습니다. 입고 여부를 확인해 주세요.'}];
+let rules=RULES.map(r=>({...r})),version=1,hist=[],keyRevoked=false,calls=[];
+const PRESETS={pass:{moisture_pct:'10.2',ph:'6.4',lead_ppm:'0.3',shelf_life_days:'540'},
+ edge:{moisture_pct:'12.3',ph:'6.8',lead_ppm:'0.4',shelf_life_days:'400'},
+ fail:{moisture_pct:'13.4',ph:'7.9',lead_ppm:'1.6',shelf_life_days:'120'},
+ missing:{moisture_pct:'',ph:'6.1',lead_ppm:'',shelf_life_days:'300'},
+ bad:{moisture_pct:'열두 점 삼',ph:'6.1',lead_ppm:'0.2',shelf_life_days:'300'}};
+const fmt=n=>Number.isInteger(n)?String(n):String(+n.toFixed(3));
+
+function drawRules(){
+ $('#ruleRows').innerHTML=rules.map((r,i)=>`<tr><td><b>${esc(r.name)}</b><div class="small mono">${r.key}</div></td>
+  ${['min','max','tol'].map(f=>`<td><input inputmode="decimal" data-i="${i}" data-f="${f}" value="${fmt(r[f])}" aria-label="${esc(r.name)} ${f}"></td>`).join('')}
+  <td class="unit">${esc(r.unit)}</td><td>${r.req?'예':'아니오'}</td>
+  <td><input class="txt" data-i="${i}" data-f="msg" value="${esc(r.msg)}" aria-label="${esc(r.name)} 안내 문구"></td></tr>`).join('');
+ $('#ver').textContent=`· 지금 기준표 버전 v${version}`;
+}
+$('#ruleRows').addEventListener('input',e=>{const t=e.target;if(t.dataset.f)t.classList.toggle('dirty',t.value!==(t.dataset.f==='msg'?rules[t.dataset.i].msg:fmt(rules[t.dataset.i][t.dataset.f])))});
+function saveRules(){
+ const inputs=[...document.querySelectorAll('#ruleRows input.dirty')];
+ if(!inputs.length){say('고친 칸이 없습니다.','err');return false}
+ const next=rules.map(r=>({...r})),changes=[];
+ for(const t of inputs){const r=next[t.dataset.i],f=t.dataset.f;
+  if(f==='msg'){if(!t.value.trim()){say(`${r.name} 안내 문구가 비어 있어 저장하지 않았습니다.`,'err');return false}changes.push([r,f,r[f],t.value.trim()]);r[f]=t.value.trim();continue}
+  const v=Number(t.value.trim());
+  if(t.value.trim()===''||!Number.isFinite(v)){say(`${r.name} ${lab(f)}에 숫자가 아닌 값이 있어 저장하지 않았습니다.`,'err');return false}
+  changes.push([r,f,r[f],v]);r[f]=v}
+ for(const r of next){if(r.min>r.max){say(`${r.name}: 최소값이 최대값보다 커서 DB가 저장을 거절했습니다 (CHECK 제약).`,'err');return false}
+  if(r.tol<0){say(`${r.name}: 검토 여유는 0 이상이어야 합니다.`,'err');return false}}
+ rules=next;version++;
+ const at=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ changes.forEach(([r,f,b,a])=>hist.unshift({v:version,key:r.key,name:r.name,f,b,a,at}));
+ drawRules();drawHist();say(`저장했습니다. 다음 판정부터 v${version} 기준이 쓰입니다.`,'ok');return true}
+const lab=f=>({min:'최소',max:'최대',tol:'검토 여유',msg:'안내 문구'}[f]);
+function say(t,c){const m=$('#saveMsg');m.textContent=t;m.className='msg '+c}
+function drawHist(){
+ $('#hist').innerHTML=hist.length?hist.map((h,i)=>`<li><span>v${h.v} · ${esc(h.name)} ${lab(h.f)}: <b>${esc(h.f==='msg'?'문구':fmt(h.b))}</b> → <b>${esc(h.f==='msg'?'새 문구':fmt(h.a))}</b> <span class="small">· 운영 담당자 · ${h.at}</span></span><button class="btn line sm" data-undo="${i}">이전 값으로</button></li>`).join(''):'<li class="small">아직 고친 값이 없습니다.</li>'}
+$('#hist').addEventListener('click',e=>{const i=e.target.dataset.undo;if(i===undefined)return;const h=hist[i];const r=rules.find(x=>x.key===h.key);
+ const inp=document.querySelector(`#ruleRows input[data-i="${rules.indexOf(r)}"][data-f="${h.f}"]`);inp.value=h.f==='msg'?h.b:fmt(h.b);inp.classList.add('dirty');saveRules()});
+$('#save').onclick=saveRules;
+$('#discard').onclick=()=>{drawRules();say('고친 칸을 되돌렸습니다.','ok')};
+
+// 판정 요청 폼
+$('#inForm').innerHTML=rules.map(r=>`<div><label for="in-${r.key}">${esc(r.name)} <span class="small mono">${r.key}</span></label><input id="in-${r.key}" data-k="${r.key}"></div>`).join('');
+function preset(p){for(const[k,v]of Object.entries(PRESETS[p]))$('#in-'+k).value=v}
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{preset(b.dataset.preset);send()});
+preset('edge');
+
+function judge(body,key){
+ const now=Date.now();calls=calls.filter(t=>now-t<10000);calls.push(now);
+ if(key==='none')return[401,{code:'API_KEY_REQUIRED',message:'X-API-Key header is required.'}];
+ if(key==='revoked'||keyRevoked)return[401,{code:'API_KEY_REVOKED',message:'This API key has been revoked.'}];
+ if(calls.length>12)return[429,{code:'RATE_LIMITED',message:'Too many requests. Retry after 10 seconds.'}];
+ const errors=[];const vals={};
+ for(const r of rules){const raw=body[r.key];
+  if(raw===undefined||raw===null||raw===''){if(r.req)errors.push({field:r.key,code:'REQUIRED'});continue}
+  if(typeof raw!=='number'||!Number.isFinite(raw)){errors.push({field:r.key,code:'NOT_A_NUMBER'});continue}
+  vals[r.key]=raw}
+ if(errors.length)return[422,{code:'INVALID_INPUT',message:'Some fields are missing or invalid.',errors}];
+ const results=rules.filter(r=>r.key in vals).map(r=>{const v=vals[r.key];
+  const gap=v<r.min?r.min-v:v>r.max?v-r.max:0;
+  const result=gap===0?'PASS':gap<=r.tol+1e-9?'REVIEW':'FAIL';
+  const side=v<r.min?'BELOW_MIN':'ABOVE_MAX';
+  return{field:r.key,result,reason_code:result==='PASS'?null:`${r.key.toUpperCase()}_${side}`,message:result==='PASS'?null:r.msg}});
+ const verdict=results.some(x=>x.result==='FAIL')?'FAIL':results.some(x=>x.result==='REVIEW')?'REVIEW':'PASS';
+ return[200,{judgement_id:'jdg_'+Math.random().toString(36).slice(2,10),verdict,rule_version:version,results}]}
+
+function readBody(){const b={};for(const r of rules){const s=$('#in-'+r.key).value.trim();if(s==='')continue;b[r.key]=/^-?\d+(\.\d+)?$/.test(s)?Number(s):s}return b}
+function send(keyOverride){
+ const key=keyOverride||$('#key').value,body=readBody();const[st,res]=judge(body,key);show('POST /v1/judgements',key,body,st,res);return[st,res]}
+function show(line,key,body,st,res){
+ const kh=key==='none'?'':`\nX-API-Key: ${key==='revoked'?'demo-key-revoked-0001':'demo-key-partner-7f3a'}`;
+ $('#wire').textContent=`${line}${kh}${body?'\nContent-Type: application/json\n\n'+JSON.stringify(body,null,2):''}\n\n← ${st} ${({200:'OK',401:'Unauthorized',403:'Forbidden',422:'Unprocessable Entity',429:'Too Many Requests'})[st]}\n${JSON.stringify(res,null,2)}`;
+ const b=$('#badge');
+ if(st===200){b.textContent=res.verdict;b.className='badge '+res.verdict;$('#stat').textContent=`200 · 기준표 v${res.rule_version}로 판정`;
+  $('#reasons').innerHTML=res.results.map(x=>{const r=rules.find(y=>y.key===x.field);return`<li><b class="r-${x.result}">${x.result}</b><span>${esc(r.name)}${x.message?' · '+esc(x.message):''}</span></li>`}).join('')}
+ else{b.textContent=st;b.className='badge ERR';$('#stat').textContent=res.code;
+  $('#reasons').innerHTML=(res.errors||[]).map(x=>`<li><b class="r-FAIL">${x.code}</b><span>${esc(x.field)}</span></li>`).join('')||`<li><span>${esc(res.message)}</span></li>`}}
+$('#send').onclick=()=>send();
+$('#peek').onclick=()=>{const st=keyRevoked?401:403,res=keyRevoked?{code:'API_KEY_REVOKED',message:'This API key has been revoked.'}:{code:'RULES_NOT_EXPOSED',message:'Partners can call /v1/judgements only. The rule table is not accessible.'};show('GET /v1/rules','partner',null,st,res);return st};
+$('#revoke').onclick=()=>{keyRevoked=!keyRevoked;$('#revoke').textContent=keyRevoked?'협력사 키 다시 발급':'협력사 키 폐기';$('#keyState').textContent='협력사 키: '+(keyRevoked?'폐기됨':'사용 중')};
+
+// 확인표
+const CHECKS=[
+ ['기준표대로 PASS / REVIEW / FAIL과 항목별 사유가 API로 돌아온다',()=>{const out=['pass','edge','fail'].map(p=>{preset(p);return send('partner')[1].verdict});return out.join(' · ')==='PASS · REVIEW · FAIL'?'정상값 PASS, 경계값 REVIEW, 불합격값 FAIL. 항목별 사유 코드와 안내 문구 확인.':'결과: '+out.join(', ')}],
+ ['필수값 누락과 잘못된 입력은 오류 코드로 막힌다',()=>{preset('missing');const a=send('partner');preset('bad');const b=send('partner');return`누락 → ${a[0]} ${a[1].errors.map(e=>e.code).join(',')} / 글자 입력 → ${b[0]} ${b[1].errors.map(e=>e.code).join(',')}`}],
+ ['API 키 인증이 동작하고, 협력사는 원본 기준표에 접근할 수 없다',()=>{const none=send('none')[0],rev=send('revoked')[0];const peek=$('#peek').onclick();return`키 없음 ${none}, 폐기 키 ${rev}, 협력사 키로 기준표 읽기 ${peek}`}],
+ ['운영 담당자가 기준값을 고치면 판정 결과에 반영된다',()=>{const r=rules.find(x=>x.key==='moisture_pct');preset('edge');const before=send('partner')[1].verdict;
+   const inp=document.querySelector('#ruleRows input[data-i="0"][data-f="max"]');const old=r.max;inp.value=fmt(old+0.5);inp.classList.add('dirty');saveRules();
+   const after=send('partner')[1].verdict;return`수분 함량 최대 ${fmt(old)} → ${fmt(old+0.5)} 저장 후 같은 요청: ${before} → ${after} (변경 이력에 남음)`}],
+ ['영문 API 문서와 Postman 예제로 연동 테스트를 할 수 있다',()=>'아래 "함께 드리는 문서"의 영문 명세서와 Postman 컬렉션을 열어 보세요. 컬렉션의 검사 스크립트가 200·401·403·422를 확인합니다.']];
+$('#checks').innerHTML=CHECKS.map((c,i)=>`<li><span>${esc(c[0])}</span><button class="btn line sm" data-chk="${i}">확인하기</button><span class="res" id="res${i}">아직 확인하지 않았습니다.</span></li>`).join('');
+$('#checks').addEventListener('click',e=>{const i=e.target.dataset.chk;if(i===undefined)return;$('#res'+i).textContent=CHECKS[i][1]();e.target.closest('li').classList.add('done')});
+
+drawRules();
+</script>
+</body>
+</html>

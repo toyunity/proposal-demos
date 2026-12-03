@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rule Engine Judgement API (sample)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;700&family=IBM+Plex+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.top{margin:0;padding:10px 20px;background:#17224F;color:#E6EAF7;font:400 14px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;word-break:keep-all}
+.top a{color:#fff;font-weight:700;margin-right:12px}
+.top a:focus-visible{outline:3px solid #F0A202;outline-offset:2px}
+</style>
+</head>
+<body>
+<p class="top"><a href="index.html">시연 화면으로 돌아가기</a>외부 AI 파트너사에 드리는 영문 API 명세서가 이런 모양입니다. 납품 때는 서버 코드에서 자동으로 만들어집니다.</p>
+<div id="redoc">Loading…</div>
+<!-- 버전 고정: 3.x 번들은 일반 script 태그로 불러올 수 없다 -->
+<script src="https://cdn.jsdelivr.net/npm/redoc@2.5.4/bundles/redoc.standalone.js"></script>
+<script>
+const J=(schema,example)=>({'application/json':{schema:{$ref:'#/components/schemas/'+schema},example}});
+const err=(d,code,msg)=>({description:d,content:J('Error',{code,message:msg})});
+const num={type:'number'};
+const spec={openapi:'3.0.3',
+ info:{title:'Rule Engine Judgement API',version:'sample',
+  description:'Sample specification written for a proposal. Field names and rules are fictional.\n\n'+
+  'Your AI engine sends the values it extracted from a document. The API compares them with the client\'s rule table and returns **PASS**, **REVIEW** or **FAIL** with a reason for each field.\n\n'+
+  '- The rule table itself is never exposed. Responses carry reason codes and messages, not threshold values.\n'+
+  '- Every response includes `rule_version`, so a past judgement can be traced to the rules used at that time.\n'+
+  '- Authenticate with the `X-API-Key` header. Each key is rate limited per minute.'},
+ servers:[{url:'https://api.example.com',description:'placeholder'}],
+ security:[{ApiKey:[]}],
+ tags:[{name:'Judgements',description:'Submit extracted values and read results.'}],
+ paths:{
+  '/v1/judgements':{post:{tags:['Judgements'],summary:'Judge extracted values',operationId:'createJudgement',
+    description:'Fields not listed in the rule table are ignored. Required fields must be present and numeric.\n\nVerdict: FAIL if any field fails, otherwise REVIEW if any field needs review, otherwise PASS.',
+    requestBody:{required:true,content:J('JudgementRequest',{document_id:'doc-2026-0001',moisture_pct:12.3,ph:6.8,lead_ppm:0.4,shelf_life_days:400})},
+    responses:{
+     200:{description:'Judged',content:J('Judgement',{judgement_id:'jdg_4k2m9x1a',verdict:'REVIEW',rule_version:3,
+       results:[{field:'moisture_pct',result:'REVIEW',reason_code:'MOISTURE_PCT_ABOVE_MAX',message:'Moisture is outside the allowed range.'},
+                {field:'ph',result:'PASS',reason_code:null,message:null},
+                {field:'lead_ppm',result:'PASS',reason_code:null,message:null},
+                {field:'shelf_life_days',result:'PASS',reason_code:null,message:null}]})},
+     401:err('Missing or revoked API key','API_KEY_REVOKED','This API key has been revoked.'),
+     422:{description:'Missing required field or non-numeric value',content:J('Error',{code:'INVALID_INPUT',message:'Some fields are missing or invalid.',errors:[{field:'moisture_pct',code:'REQUIRED'},{field:'lead_ppm',code:'NOT_A_NUMBER'}]})},
+     429:err('Rate limit exceeded','RATE_LIMITED','Too many requests. Retry after 10 seconds.'),
+     503:err('Rule table temporarily unavailable. The request is not judged (fail-closed).','RULES_UNAVAILABLE','Rules are temporarily unavailable. Please retry.')}}},
+  '/v1/judgements/{judgement_id}':{get:{tags:['Judgements'],summary:'Get a past judgement',operationId:'getJudgement',
+    parameters:[{name:'judgement_id',in:'path',required:true,schema:{type:'string'},example:'jdg_4k2m9x1a'}],
+    responses:{200:{description:'Stored judgement',content:J('Judgement',{judgement_id:'jdg_4k2m9x1a',verdict:'REVIEW',rule_version:3,results:[]})},
+     401:err('Missing or revoked API key','API_KEY_REQUIRED','X-API-Key header is required.'),
+     404:err('Unknown id, or a judgement created with another key','NOT_FOUND','Judgement not found.')}}}},
+ components:{
+  securitySchemes:{ApiKey:{type:'apiKey',in:'header',name:'X-API-Key',description:'Issued per partner. Revoked keys stop working on the next request.'}},
+  schemas:{
+   JudgementRequest:{type:'object',required:['moisture_pct','ph','lead_ppm'],properties:{
+     document_id:{type:'string',description:'Your own id for the source document. Echoed in logs.'},
+     moisture_pct:{...num,description:'Moisture content (%)'},ph:{...num,description:'pH'},
+     lead_ppm:{...num,description:'Lead content (ppm)'},shelf_life_days:{type:'integer',description:'Remaining shelf life in days (optional)'}}},
+   FieldResult:{type:'object',required:['field','result'],properties:{
+     field:{type:'string'},result:{type:'string',enum:['PASS','REVIEW','FAIL']},
+     reason_code:{type:'string',nullable:true,description:'Stable code you can branch on'},
+     message:{type:'string',nullable:true,description:'Human-readable message written by the client'}}},
+   Judgement:{type:'object',required:['judgement_id','verdict','rule_version','results'],properties:{
+     judgement_id:{type:'string'},verdict:{type:'string',enum:['PASS','REVIEW','FAIL']},
+     rule_version:{type:'integer',description:'Version of the rule table used'},
+     results:{type:'array',items:{$ref:'#/components/schemas/FieldResult'}}}},
+   Error:{type:'object',required:['code','message'],properties:{code:{type:'string'},message:{type:'string'},
+     errors:{type:'array',items:{type:'object',properties:{field:{type:'string'},code:{type:'string',enum:['REQUIRED','NOT_A_NUMBER']}}}}}}}}};
+const font='"IBM Plex Sans",system-ui,sans-serif';
+Redoc.init(spec,{hideDownloadButton:true,theme:{colors:{primary:{main:'#17224F'}},typography:{fontFamily:font,headings:{fontFamily:font},code:{fontFamily:'"IBM Plex Mono",ui-monospace,monospace'}}}},document.getElementById('redoc'));
+</script>
+</body>
+</html>

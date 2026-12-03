@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>지문으로 변형 문제 만들기 시연</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F2EFE8;--sheet:#fff;--ink:#22303C;--mute:#5E6A73;--line:#D6D0C4;--mark:#C2410C;--ok:#12805C;--stop:#B42318}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.65 "IBM Plex Sans KR",system-ui,sans-serif;word-break:keep-all}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+p{margin:0}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 72px}
+header{padding:42px 0 22px;max-width:46em}
+h1{font-size:clamp(26px,4.2vw,40px);line-height:1.22;letter-spacing:-.025em;margin:0 0 14px}
+h2{font-size:19px;margin:0 0 6px}
+h3{font-size:15px;margin:0 0 6px}
+.lead{font-size:17px}
+.small{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:start}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:3px;padding:18px 20px 20px}
+.steps{list-style:none;margin:12px 0 0;padding:0}
+.steps li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line);opacity:.45}
+.steps li.on,.steps li.done{opacity:1}
+.steps .n{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:13px}
+.steps li.done .n{background:var(--ink);color:#fff}
+.out{font-size:14px;margin-top:4px}
+.flag{color:var(--stop);font-weight:700}
+.btn{min-height:40px;border:0;border-radius:6px;padding:0 14px;background:var(--ink);color:#fff;font-weight:500}
+.btn.line{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.meta label{font-size:12.5px;font-weight:500}
+.meta input{width:100%;height:36px;border:1.5px solid var(--line);border-radius:5px;padding:0 8px}
+.lv{display:flex;gap:10px;font-size:13px;margin-top:8px;flex-wrap:wrap}
+.lv span{border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+/* 시험지 */
+#paper{font-family:"Nanum Myeongjo",serif;background:#fff;border:1px solid var(--line);padding:26px 30px;line-height:1.85}
+#paper .hd{display:flex;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:14px;font-weight:700;font-family:"IBM Plex Sans KR",sans-serif;font-size:14px}
+#paper .psg{border:1px solid var(--ink);padding:12px 16px;margin-bottom:16px;text-indent:1em}
+#paper .q{margin:0 0 16px;break-inside:avoid}
+#paper .q .stem{font-weight:700}
+#paper .q ol{list-style:none;margin:4px 0 0;padding:0}
+#paper .bogi{border:1px dashed var(--ink);padding:8px 12px;margin:6px 0}
+#paper .ans{border-top:2px solid var(--ink);margin-top:20px;padding-top:12px;break-before:page}
+#paper .ans p{margin-bottom:8px}
+.qtools{display:flex;gap:8px;align-items:center;font-family:"IBM Plex Sans KR",sans-serif;font-size:12.5px;color:var(--mute);margin-bottom:2px}
+.qtools label{display:flex;gap:4px;align-items:center;cursor:pointer}
+.dist{display:flex;gap:6px;margin-top:8px}
+.dist span{flex:1;text-align:center;border:1px solid var(--line);border-radius:4px;padding:4px 0;font-size:13px}
+.dist b{display:block;font-size:18px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media print{body{background:#fff}.wrap>*:not(.grid),.grid>.sheet:first-child,.toolbar,.qtools,.sheet>h2,.sheet>.small{display:none!important}.grid{display:block}.sheet{border:0;padding:0}#paper{border:0;padding:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>지문을 넣으면 출제 계획, 문항, 다른 AI의 검증까지 거친 시험지가 나옵니다</h1>
+  <p class="lead">공고에 적어 주신 흐름을 순서대로 눌러 보실 수 있게 만들었습니다. 왼쪽 단계를 차례로 진행하면 오른쪽에 시험지가 만들어지고, 원하지 않는 문항을 빼면 번호가 다시 매겨집니다.</p>
+  <p class="small" style="margin-top:10px">지문은 이 시연을 위해 직접 쓴 글이고, 문항은 미리 만들어 둔 예시입니다. 실제 시스템에서는 생성형 AI가 지문마다 새로 만듭니다.</p>
+</header>
+
+<div class="grid">
+  <section class="sheet" aria-labelledby="h-flow">
+    <h2 id="h-flow">만드는 순서</h2>
+    <div class="meta">
+      <div><label for="m1">학원명</label><input id="m1" value="예시 국어학원"></div>
+      <div><label for="m2">학교</label><input id="m2" value="예시고"></div>
+      <div><label for="m3">학년</label><input id="m3" value="2학년"></div>
+    </div>
+    <div class="lv" aria-label="난이도별 문항 수"><span>상 1문항</span><span>중 2문항</span><span>하 1문항</span><span class="small">지문마다 정합니다</span></div>
+    <ol class="steps" id="steps"></ol>
+    <button class="btn" id="go" style="width:100%;margin-top:12px">1단계 진행</button>
+    <h3 style="margin-top:16px">정답 번호 분포</h3>
+    <div class="dist" id="dist"></div>
+    <p class="small" style="margin-top:6px">한 번호에 정답이 몰리지 않게 고르게 배정합니다.</p>
+  </section>
+
+  <section class="sheet" aria-labelledby="h-paper">
+    <h2 id="h-paper">시험지 미리보기</h2>
+    <p class="small">문항 앞의 체크를 끄면 그 문항이 빠지고 번호가 다시 매겨집니다. 정답과 해설은 다음 장에 실립니다.</p>
+    <div class="toolbar" style="display:flex;gap:8px;margin:10px 0"><button class="btn line" id="print" disabled>PDF로 저장</button></div>
+    <div id="paper"><p class="small">왼쪽 단계를 진행하면 여기에 시험지가 만들어집니다.</p></div>
+  </section>
+</div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PASSAGE='우리는 흔히 기억이 머릿속에 그대로 저장되어 있다가 필요할 때 꺼내진다고 생각한다. 그러나 심리학에서는 기억이 떠올릴 때마다 새로 만들어진다고 설명한다. 어떤 일을 떠올리는 순간, 우리는 남아 있는 단서들을 이어 붙여 그럴듯한 장면을 다시 짓는다. 이 과정에서 그 뒤에 듣거나 본 정보가 섞여 들어가기도 한다. 그래서 여러 번 이야기한 추억일수록 생생하게 느껴지지만, 실제 사건과는 조금씩 달라져 있을 수 있다. 기억을 믿을 만하게 지키려면 일이 일어난 직후에 짧게라도 적어 두는 것이 도움이 된다. 기록은 다시 짓는 과정에서 ㉠기준점이 되어 주기 때문이다.';
+const N='①②③④⑤';
+const Q=[
+ {lv:'하',stem:'윗글의 내용과 일치하는 것은?',ch:['기억은 처음 저장된 모습 그대로 꺼내진다.','여러 번 이야기한 추억일수록 실제 사건과 정확히 같다.','기억을 떠올릴 때 나중에 얻은 정보가 섞일 수 있다.','윗글은 기록이 기억을 흐리게 만든다고 본다.','생생하게 느껴지는 기억은 언제나 믿을 만하다.'],a:2,ex:'넷째 문장에서 떠올리는 과정에 그 뒤에 듣거나 본 정보가 섞여 들어간다고 했다.'},
+ {lv:'중',stem:'윗글의 중심 내용으로 가장 적절한 것은?',ch:['기억은 떠올릴 때마다 다시 만들어지므로, 기록으로 기준을 남겨 두는 것이 좋다.','기억력을 높이려면 같은 이야기를 여러 번 반복해야 한다.','심리학은 기억이 머릿속 어디에 저장되는지 밝혀냈다.','추억은 생생하게 느껴질수록 정확하다.','기록은 기억을 대신하므로 따로 기억할 필요가 없다.'],a:0,ex:'기억이 다시 만들어진다는 설명과, 그래서 기록이 도움이 된다는 결론을 함께 담은 ①이 중심 내용이다.',
+  draft:{ch1:'기억은 떠올릴 때마다 새로 만들어진다.',why:'①과 ②가 모두 중심 내용으로 읽혀 정답이 두 개가 됩니다. ②를 지문과 어긋나는 선지로 바꿔 다시 만듭니다.'}},
+ {lv:'중',stem:'㉠의 역할로 가장 적절한 것은?',ch:['새로운 정보를 기억에 더 많이 섞어 준다.','추억을 더 생생하게 느끼게 해 준다.','기억에 남은 단서를 지워 준다.','추억을 이야기하는 횟수를 줄여 준다.','다시 지은 기억이 실제와 얼마나 달라졌는지 견주어 보게 해 준다.'],a:4,ex:'기록은 다시 짓는 과정에서 실제 사건과 비교할 기준이 된다.'},
+ {lv:'상',stem:'윗글을 바탕으로 <보기>를 이해한 내용으로 적절하지 않은 것은?',bogi:'민수는 초등학교 운동회 날 넘어졌던 일을 친구들에게 여러 번 이야기했다. 그런데 최근 앨범에서 그날 사진을 보니, 기억과 달리 비가 오지 않았고 민수는 웃고 있었다.',
+  ch:['민수의 기억에는 나중에 들은 이야기가 섞였을 수 있다.','여러 번 이야기했으므로 민수의 기억이 사진보다 정확하다.','사진은 민수의 기억을 견주어 볼 기준점 역할을 한다.','민수는 떠올릴 때마다 단서를 이어 붙여 장면을 다시 지었을 것이다.','민수가 기억을 생생하게 느끼는 것과 기억이 정확한 것은 별개의 문제이다.'],a:1,ex:'윗글은 여러 번 이야기한 추억일수록 실제와 달라져 있을 수 있다고 했으므로 ②는 적절하지 않다.'}];
+const keep=Q.map(()=>true);let step=0,verified=false;
+const STEPS=[
+ ['지문 정리','붙여 넣은 글이나 시험지 캡처에서 AI가 글자를 읽어 지문으로 정리합니다.',()=>`지문 1개 · ${PASSAGE.length}자 · 그림·도표 없음`],
+ ['출제 계획','학교·학년과 난이도별 문항 수에 맞춰, 어떤 유형을 몇 문항 낼지 먼저 정합니다.',()=>'내용 일치(하) 1 · 중심 내용(중) 1 · 어휘·표현의 역할(중) 1 · <보기> 적용(상) 1'],
+ ['문항 생성','계획대로 오지선다 문항과 정답·해설을 만듭니다.',()=>'4문항 생성'],
+ ['다른 AI가 검증','만든 AI와 다른 AI가 정답 오류와 선지 오류를 다시 풉니다.',()=>`<span class="flag">2번 문항 오류 발견:</span> ${Q[1].draft.why}`],
+ ['오류 문항 다시 만들기','오류가 난 문항만 다시 만들고, 한 번 더 검증합니다.',()=>'2번 문항 재생성 → 재검증 통과. 정답 번호 고르게 배정 완료']];
+function drawSteps(){$('#steps').innerHTML=STEPS.map((s,i)=>`<li class="${i<step?'done':i===step?'on':''}"><span class="n">${i+1}</span><div><h3>${s[0]}</h3><p class="small">${s[1]}</p>${i<step?`<p class="out">${s[2]()}</p>`:''}</div></li>`).join('');
+ $('#go').textContent=step<STEPS.length?`${step+1}단계 진행`:'완료 · 처음부터 다시';}
+function paper(){
+ if(step<3){$('#paper').innerHTML=step>=1?`<div class="psg">${esc(PASSAGE)}</div><p class="small">문항을 만드는 중입니다.</p>`:'<p class="small">왼쪽 단계를 진행하면 여기에 시험지가 만들어집니다.</p>';$('#print').disabled=true;drawDist([]);return}
+ const hd=`<div class="hd"><span>${esc($('#m1').value)}</span><span>${esc($('#m2').value)} ${esc($('#m3').value)} · 국어 변형 문제</span></div>`;
+ let n=0;const used=[];
+ const qs=Q.map((q,i)=>{const on=keep[i];const draft=i===1&&!verified;const ch=draft?[q.ch[0],q.draft.ch1,...q.ch.slice(2)]:q.ch;if(on){n++;used.push(q.a)}
+  return`<div class="q"${on?'':' style="opacity:.35"'}><div class="qtools"><label><input type="checkbox" data-k="${i}"${on?' checked':''}> 시험지에 넣기</label><span>난이도 ${q.lv}</span>${draft?'<span class="flag">검증 전 초안 · 정답 후보 2개</span>':''}</div>
+  <p class="stem">${on?n+'. ':''}${esc(q.stem)}</p>${q.bogi?`<div class="bogi">&lt;보기&gt; ${esc(q.bogi)}</div>`:''}<ol>${ch.map((c,j)=>`<li>${N[j]} ${esc(c)}</li>`).join('')}</ol></div>`});
+ let m=0;const ans=Q.map((q,i)=>keep[i]?`<p><b>${++m}. 정답 ${N[q.a]}</b> ${esc(q.ex)}</p>`:'').join('');
+ $('#paper').innerHTML=hd+`<div class="psg">${esc(PASSAGE)}</div>`+qs.join('')+(verified?`<div class="ans"><h3>정답과 해설</h3>${ans}</div>`:'');
+ $('#print').disabled=!verified;drawDist(verified?used:[])}
+function drawDist(a){$('#dist').innerHTML=[0,1,2,3,4].map(j=>`<span>${N[j]}<b>${a.filter(x=>x===j).length}</b></span>`).join('')}
+$('#paper').addEventListener('change',e=>{const k=e.target.dataset.k;if(k===undefined)return;keep[k]=e.target.checked;if(!keep.some(Boolean)){keep[k]=true;e.target.checked=true}paper()});
+$('#go').onclick=()=>{if(step>=STEPS.length){step=0;verified=false;keep.fill(true)}else{step++;if(step===5)verified=true}drawSteps();paper()};
+['m1','m2','m3'].forEach(id=>$('#'+id).addEventListener('input',paper));
+$('#print').onclick=()=>window.print();
+drawSteps();paper();
+</script>
+</body>
+</html>

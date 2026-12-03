@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PDA 바코드 입출고와 ERP 연동 시연</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#EDF0F7;--sheet:#fff;--ink:#17224F;--mute:#5A6485;--line:#C9D0E3;--mark:#F0A202;--markink:#8A5A00;--ok:#12805C;--stop:#C23B22}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;word-break:keep-all}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+p{margin:0}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px 72px}
+header{padding:42px 0 24px;max-width:48em}
+h1{font-size:clamp(26px,4.2vw,40px);line-height:1.22;letter-spacing:-.025em;margin:0 0 14px}
+h2{font-size:19px;margin:0 0 4px}
+h3{font-size:15px;margin:14px 0 6px}
+.lead{font-size:17px}
+.small{font-size:13px;color:var(--mute)}
+ol.try{margin:14px 0 8px;padding-left:1.3em}
+.grid{display:grid;grid-template-columns:380px minmax(0,1fr);gap:24px;align-items:start}
+.pda{background:#2A2F3A;border-radius:22px;padding:16px 14px 22px}
+.pda .scr{background:#fff;border-radius:6px;min-height:560px;padding:10px;display:flex;flex-direction:column}
+.bar{display:flex;justify-content:space-between;font-size:12px;color:#C9D0E3;margin:0 4px 8px}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.modes button{min-height:44px;border:1.5px solid var(--ink);background:#fff;border-radius:5px;font-weight:700;font-size:14px}
+.modes button[aria-pressed=true]{background:var(--ink);color:#fff}
+.scan{margin-top:10px;border:2px dashed var(--line);border-radius:6px;padding:10px;text-align:center;font-size:13px}
+.scan.live{border-color:var(--ok);color:var(--ok)}
+.scan input{width:100%;height:40px;margin-top:6px;border:1.5px solid var(--line);border-radius:5px;padding:0 8px;text-align:center}
+.prod{margin-top:10px;border:1px solid var(--line);border-radius:6px;padding:10px;min-height:96px}
+.prod b{font-size:17px}
+.qty{display:grid;grid-template-columns:52px 1fr 52px;gap:6px;margin-top:8px}
+.qty button{min-height:48px;border:1.5px solid var(--ink);background:#fff;border-radius:5px;font-size:22px;font-weight:700}
+.qty input{min-width:0;width:100%;height:48px;text-align:center;font-size:20px;font-weight:700;border:1.5px solid var(--ink);border-radius:5px}
+.ok-btn{margin-top:8px;min-height:52px;width:100%;border:0;border-radius:6px;background:var(--ink);color:#fff;font-weight:700;font-size:16px}
+.ok-btn:disabled{opacity:.35}
+.toast{margin-top:8px;font-size:14px;font-weight:500;min-height:2.6em}
+.toast.ok{color:var(--ok)}.toast.err{color:var(--stop)}.toast.warn{color:var(--markink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;font-size:12.5px}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:3px;padding:18px 20px 20px}
+.sheet+.sheet{margin-top:18px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--mute);font-size:12.5px;background:#F6F7FB;white-space:nowrap}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.scrollx{overflow-x:auto;border:1px solid var(--line);border-radius:3px}
+.st{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px}
+.st.done{background:#DDF3EA;color:var(--ok)}.st.wait{background:#FFF1CC;color:var(--markink)}
+.erp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);display:inline-block}
+.dot.off{background:var(--stop)}
+.diff{color:var(--stop);font-weight:700}
+.count input{width:70px;height:34px;border:1.5px solid var(--line);border-radius:5px;text-align:right;padding:0 6px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.pda{max-width:400px;margin:0 auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>PDA로 바코드를 찍으면 입고·출고가 처리되고, ERP 재고에 그대로 반영됩니다</h1>
+  <p class="lead">현장 PDA 화면과 사무실 관리자 화면을 나란히 놓았습니다. 실제 PDA 스캐너는 대부분 바코드를 키보드처럼 입력하고 끝에 Enter를 보내는데, 이 화면도 같은 방식으로 받습니다.</p>
+  <ol class="try">
+    <li>입고를 고르고 아래 예시 바코드를 누르거나, 바코드 칸에 숫자를 치고 Enter를 누릅니다. 바코드 스캐너가 있으면 그대로 찍어도 됩니다.</li>
+    <li>같은 바코드를 바로 다시 찍어 봅니다. 중복 스캔을 알려 줍니다.</li>
+    <li>오른쪽에서 ERP 연결을 끊고 출고를 처리해 봅니다. 대기열에 쌓였다가 연결이 돌아오면 한 번만 반영됩니다.</li>
+  </ol>
+  <p class="small">상품과 수량은 모두 지어낸 예시이고, ERP는 브라우저 안의 가짜 ERP입니다. 새로 고치면 처음 상태로 돌아갑니다.</p>
+</header>
+
+<div class="grid">
+  <section aria-labelledby="h-pda">
+    <div class="pda">
+      <div class="bar"><span id="h-pda">현장 PDA · <span id="who"></span></span><span id="netState">ERP 연결됨</span></div>
+      <div class="scr">
+        <div class="modes" role="group" aria-label="작업">
+          <button data-m="in" aria-pressed="true">입고</button><button data-m="out" aria-pressed="false">출고</button><button data-m="look" aria-pressed="false">조회</button><button data-m="count" aria-pressed="false">실사</button>
+        </div>
+        <div class="scan live" id="scanBox">
+          <span id="scanHint">스캐너 대기 중 · 바코드를 찍으세요</span>
+          <input id="scan" class="mono" inputmode="numeric" autocomplete="off" placeholder="바코드 (Enter로 입력)" aria-label="바코드">
+        </div>
+        <div class="prod" id="prod"><p class="small">찍은 상품이 여기에 나옵니다.</p></div>
+        <div id="qtyBox">
+          <div class="qty"><button id="minus" aria-label="수량 줄이기">−</button><input id="qty" inputmode="numeric" value="1" aria-label="수량"><button id="plus" aria-label="수량 늘리기">+</button></div>
+          <button class="ok-btn" id="commit" disabled>입고 등록</button>
+        </div>
+        <p class="toast" id="toast" role="status"></p>
+        <div class="chips" aria-label="예시 바코드"></div>
+      </div>
+    </div>
+    <p class="small" style="margin-top:8px;text-align:center">작업자 바꾸기 <select id="user" style="min-height:30px"><option>김현장</option><option>이물류</option></select></p>
+  </section>
+
+  <div>
+    <section class="sheet" aria-labelledby="h-erp">
+      <h2 id="h-erp">ERP 재고 (가짜 ERP)</h2>
+      <div class="erp"><span><span class="dot" id="dot"></span> <span id="erpState">연결됨</span></span><button class="btn" id="net" style="min-height:32px;border:1.5px solid var(--ink);background:#fff;border-radius:6px;padding:0 10px;font-size:13px">ERP 연결 끊기</button><span class="small" id="queue"></span></div>
+      <div class="scrollx"><table><thead><tr><th>바코드</th><th>상품</th><th>ERP 재고</th><th>실사 수량</th><th>차이</th></tr></thead><tbody id="stock"></tbody></table></div>
+      <p class="small" style="margin-top:6px">실사 모드에서 찍고 실물 수량을 넣으면 ERP 재고와 차이가 여기에 표시됩니다. 실사 결과를 ERP에 자동으로 맞출지는 업무 방식을 듣고 정합니다.</p>
+    </section>
+    <section class="sheet" aria-labelledby="h-log">
+      <h2 id="h-log">관리자 화면 · 처리 이력</h2>
+      <div class="scrollx"><table><thead><tr><th>시각</th><th>작업자</th><th>작업</th><th>상품</th><th>수량</th><th>ERP 반영</th></tr></thead><tbody id="log"><tr><td colspan="6" class="small">아직 처리한 것이 없습니다.</td></tr></tbody></table></div>
+    </section>
+  </div>
+</div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P=[['2000000000011','예시 생수 2L (6입)',120],['2000000000028','예시 컵라면 (12입)',48],['2000000000035','예시 종이컵 1000개',15],['2000000000042','예시 물티슈 (10팩)',60],['2000000000059','예시 커피믹스 100T',30]];
+const erp=Object.fromEntries(P.map(([b,n,q])=>[b,{name:n,qty:q}]));
+const counted={};let mode='in',cur=null,lastScan={code:null,t:0},online=true,queue=[],log=[],seq=0;
+const LBL={in:'입고',out:'출고',look:'조회',count:'실사'};
+function toast(t,c){const e=$('#toast');e.textContent=t;e.className='toast '+(c||'')}
+function focusScan(){$('#scan').focus({preventScroll:true})}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));cur=null;drawProd();toast('');focusScan()});
+$('.chips').innerHTML='<span class="small" style="width:100%">예시 바코드 (누르면 찍은 것처럼 입력)</span>'+P.map(([b,n])=>`<button data-b="${b}">${esc(n.replace('예시 ',''))}</button>`).join('')+'<button data-b="2000000000999">없는 바코드</button>';
+$('.chips').addEventListener('click',e=>{const b=e.target.dataset.b;if(!b)return;$('#scan').value=b;onScan()});
+$('#scan').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();onScan()}});
+function onScan(){const code=$('#scan').value.trim();$('#scan').value='';if(!code)return;
+ const p=erp[code];if(!p){cur=null;drawProd();toast(`등록되지 않은 바코드입니다 (${code}). 관리자에게 상품 등록을 요청하세요.`,'err');return}
+ const now=Date.now();
+ if(lastScan.code===code&&now-lastScan.t<3000&&(mode==='in'||mode==='out')){lastScan.t=now;$('#qty').value=Math.min(9999,(+$('#qty').value||0)+1);toast('같은 상품을 방금 찍었습니다. 수량을 1 늘렸습니다. 따로 등록하려면 먼저 등록을 누르세요.','warn');return}
+ lastScan={code,t:now};cur=code;$('#qty').value=mode==='count'?(counted[code]??p.qty):1;drawProd();
+ toast(mode==='look'?'':mode==='count'?'실물 수량을 넣고 등록하세요.':`${LBL[mode]}할 수량을 확인하고 등록하세요.`);focusScan()}
+function drawProd(){$('#qtyBox').hidden=mode==='look';$('#commit').textContent=mode==='count'?'실사 수량 등록':`${LBL[mode]} 등록`;$('#commit').disabled=!cur;
+ if(!cur){$('#prod').innerHTML='<p class="small">찍은 상품이 여기에 나옵니다.</p>';return}
+ const p=erp[cur];$('#prod').innerHTML=`<b>${esc(p.name)}</b><p class="mono small">${cur}</p><p>ERP 재고 <b>${p.qty}</b>개${queue.some(q=>q.code===cur)?' <span class="st wait">반영 대기 있음</span>':''}</p>`}
+$('#minus').onclick=()=>{$('#qty').value=Math.max(mode==='count'?0:1,(+$('#qty').value||1)-1)};
+$('#plus').onclick=()=>{$('#qty').value=Math.min(9999,(+$('#qty').value||0)+1)};
+$('#commit').onclick=()=>{if(!cur)return;const raw=$('#qty').value.trim(),q=Number(raw);
+ if(!/^\d+$/.test(raw)||q>9999||(mode!=='count'&&q<1)){toast('수량은 1부터 9,999 사이의 숫자로 넣어 주세요.','err');return}
+ if(mode==='count'){counted[cur]=q;drawStock();toast(`실사 수량 ${q}개를 기록했습니다. ERP와 차이는 관리자 화면에 표시됩니다.`,'ok');cur=null;drawProd();focusScan();return}
+ const pending=queue.filter(x=>x.code===cur&&x.type==='out').reduce((a,x)=>a+x.qty,0);
+ if(mode==='out'&&q>erp[cur].qty-pending){toast(`재고가 부족합니다. ERP 재고 ${erp[cur].qty-pending}개보다 많이 출고할 수 없습니다.`,'err');return}
+ const tx={id:'tx-'+(++seq),code:cur,type:mode,qty:q,user:$('#user').value,at:new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),sent:false};
+ log.unshift(tx);queue.push(tx);toast(online?`${LBL[mode]} ${q}개 등록. ERP로 보냈습니다.`:`${LBL[mode]} ${q}개 등록. ERP 연결이 끊겨 대기열에 넣었습니다. 연결되면 자동으로 보냅니다.`,online?'ok':'warn');
+ cur=null;drawProd();flush();drawAll();focusScan()};
+const applied=new Set();
+function flush(){if(!online)return;for(const tx of queue){if(!applied.has(tx.id)){applied.add(tx.id);erp[tx.code].qty+=tx.type==='in'?tx.qty:-tx.qty}tx.sent=true}queue=[];drawAll()}
+$('#net').onclick=()=>{online=!online;$('#net').textContent=online?'ERP 연결 끊기':'ERP 다시 연결';$('#dot').className='dot'+(online?'':' off');$('#erpState').textContent=online?'연결됨':'끊김';$('#netState').textContent=online?'ERP 연결됨':'ERP 끊김 · 대기열 사용';if(online)flush();drawAll()};
+function drawStock(){$('#stock').innerHTML=P.map(([b])=>{const p=erp[b],c=counted[b];const d=c===undefined?'':c-p.qty;return`<tr><td class="mono">${b}</td><td>${esc(p.name)}</td><td class="num">${p.qty}</td><td class="num">${c??'-'}</td><td class="num ${d?'diff':''}">${d===''?'-':d>0?'+'+d:d}</td></tr>`}).join('')}
+function drawLog(){$('#log').innerHTML=log.length?log.map(t=>`<tr><td>${t.at}</td><td>${esc(t.user)}</td><td>${LBL[t.type]}</td><td>${esc(erp[t.code].name)}</td><td class="num">${t.qty}</td><td>${t.sent?'<span class="st done">반영됨</span>':'<span class="st wait">대기</span>'}</td></tr>`).join(''):'<tr><td colspan="6" class="small">아직 처리한 것이 없습니다.</td></tr>';
+ $('#queue').textContent=queue.length?`전송 대기 ${queue.length}건`:''}
+function drawAll(){drawStock();drawLog();$('#who').textContent=$('#user').value;if(cur)drawProd()}
+$('#user').onchange=drawAll;
+drawProd();drawAll();
+</script>
+</body>
+</html>

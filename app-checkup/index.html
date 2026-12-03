@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AI로 만든 웹앱 코드 진단 결과 예시</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#EDF0F7;--sheet:#fff;--ink:#17224F;--mute:#5A6485;--line:#C9D0E3;--mark:#F0A202;--markink:#8A5A00;--ok:#12805C;--stop:#C23B22}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.65 "IBM Plex Sans KR",system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer}
+p{margin:0}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 72px}
+header{padding:42px 0 24px;max-width:46em}
+h1{font-size:clamp(26px,4.2vw,40px);line-height:1.22;letter-spacing:-.025em;margin:0 0 14px}
+h2{font-size:20px;margin:0 0 6px}
+h3{font-size:15px;margin:0 0 4px}
+.lead{font-size:17px}
+.small{font-size:13px;color:var(--mute)}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:3px;padding:20px 22px 22px;margin-top:22px}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin:12px 0 4px;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:6px 0 8px;font-weight:500;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:700}
+.item{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 14px;padding:14px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.sev{font-size:12px;font-weight:700;padding:2px 0;text-align:center;border-radius:4px;color:#fff;height:fit-content}
+.sev.h{background:var(--stop)}.sev.m{background:var(--markink)}.sev.l{background:var(--mute)}
+.item .fix{font-size:14px;margin-top:4px}
+.item .where{font-size:12.5px;color:var(--mute);margin-top:2px}
+.hyp{list-style:none;margin:10px 0 0;padding:0}
+.hyp li{border:1px solid var(--line);border-radius:4px;padding:12px 14px;margin-bottom:10px}
+.hyp li.hit{border:2px solid var(--ink);background:#F6F8FD}
+.hyp .how{font-size:14px;margin-top:4px}
+.sym{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sym button{min-height:36px;padding:0 12px;border:1.5px solid var(--ink);background:#fff;border-radius:6px;font-size:14px;font-weight:500}
+.sym button[aria-pressed=true]{background:var(--ink);color:#fff}
+.opt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.opt>div{border:1px solid var(--line);border-radius:4px;padding:14px}
+.opt .pick{border:2px solid var(--ink)}
+.opt b.big{display:block;font-size:22px;margin:4px 0}
+@media(max-width:760px){.opt{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>하루 진단이 끝나면, 지금 고칠 것과 서버를 옮겨야 고쳐지는 것을 나눠서 드립니다</h1>
+  <p class="lead">AI로 만든 웹앱을 진단하고 나서 드리는 결과가 이런 모양입니다. 발견한 문제마다 얼마나 급한지, 어디에서 봤는지, 어떻게 고치는지를 적고, 해외 접속 차단처럼 원인을 아직 모르는 문제는 확인 순서를 함께 드립니다.</p>
+  <p class="small" style="margin-top:10px">아래 발견 사항은 이런 구조의 앱에서 자주 나오는 것을 모은 예시이고, 실제 결과는 코드를 받아 진단한 뒤 채웁니다.</p>
+</header>
+
+<section class="sheet" aria-labelledby="h-find">
+  <h2 id="h-find">발견 사항 (예시)</h2>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="now">지금 환경에서 고칠 수 있는 것</button>
+    <button role="tab" aria-selected="false" data-t="move">서버를 옮겨야 고쳐지는 것</button>
+  </div>
+  <div id="list"></div>
+</section>
+
+<section class="sheet" aria-labelledby="h-hk">
+  <h2 id="h-hk">홍콩에서 접속하면 보안 차단 화면이 뜨는 문제: 확인 순서</h2>
+  <p>원인은 아직 모릅니다. 그래서 짐작으로 고치지 않고, 가능성이 큰 것부터 하나씩 지워 나갑니다. 홍콩 사용자가 본 화면에 따라 의심할 곳이 달라집니다. 본 화면과 가까운 것을 눌러 보세요.</p>
+  <div class="sym" role="group" aria-label="홍콩 사용자가 본 화면">
+    <button data-s="check" aria-pressed="false">"사람인지 확인" 같은 검사 화면</button>
+    <button data-s="block" aria-pressed="false">"접근이 차단됨" 문구와 식별 번호</button>
+    <button data-s="region" aria-pressed="false">"이 지역에서는 이용할 수 없음"</button>
+    <button data-s="login" aria-pressed="false">화면은 뜨는데 로그인만 안 됨</button>
+  </div>
+  <ul class="hyp" id="hyp"></ul>
+  <h3 style="margin-top:14px">어떻게 확인하나</h3>
+  <ul style="margin:6px 0 0;padding-left:1.2em">
+    <li>홍콩 사용자에게 차단 화면을 통째로 캡처해 달라고 요청합니다. 화면 아래의 작은 식별 번호가 원인을 찾는 가장 빠른 단서입니다.</li>
+    <li>클라우드의 홍콩 지역에 시험용 서버를 한 시간 정도 띄워 같은 주소를 불러 봅니다. 현지 사용자를 기다리지 않고 직접 재현할 수 있고, 비용은 몇백 원 수준입니다.</li>
+    <li>호스팅과 Cloudflare의 보안 설정, 차단 기록에서 해당 시각의 기록을 찾습니다.</li>
+  </ul>
+</section>
+
+<section class="sheet" aria-labelledby="h-opt">
+  <h2 id="h-opt">진단과 안정화, 나눠서 할지 한꺼번에 할지</h2>
+  <div class="opt">
+    <div class="pick"><h3>권하는 방식: 진단 먼저, 안정화는 결과를 보고</h3><b class="big">진단 15만 원 · 1일</b><p class="small">진단 결과로 안정화 범위와 금액을 확정해 드립니다. 해외 차단이 호스팅 설정 하나로 풀리면 안정화 비용이 크게 줄고, 서버 이전이 필요하면 그때 정확한 금액을 알 수 있습니다.</p></div>
+    <div><h3>한꺼번에 진행</h3><b class="big">진단과 안정화 · 일주일 안팎</b><p class="small">빨리 끝나는 대신, 코드를 보기 전에 범위를 정해야 해서 여유분을 넣은 금액이 됩니다. 70만 원 이내로 맞추되, 서버 이전이 필요하면 범위를 다시 상의드립니다.</p></div>
+  </div>
+</section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const F={now:[
+ ['h','다른 행사의 상담 기록이 보일 수 있음','권한 검사가 화면에서만 되고 서버 쪽 데이터 조회에는 걸려 있지 않은 경우, 주소를 바꿔 부르면 다른 의뢰기업 기록이 내려옵니다.','서버 쪽 조회마다 "이 사용자가 이 행사에 속하는지"를 검사하도록 고칩니다.','데이터 조회 함수 전체'],
+ ['h','비밀 키가 화면 코드에 들어 있음','AI가 만든 코드에서 자주 보입니다. 브라우저에서 누구나 열어 볼 수 있습니다.','키를 서버 쪽 환경 설정으로 옮기고, 이미 노출된 키는 새로 발급해 바꿉니다.','설정 파일, 화면 코드'],
+ ['m','명함·현장 사진 크기와 형식 제한이 없음','큰 파일이나 사진이 아닌 파일이 그대로 올라갑니다. 저장 비용과 보안 문제로 이어집니다.','올릴 수 있는 형식과 크기를 정하고, 서버에서 한 번 더 검사합니다.','사진 업로드 처리'],
+ ['m','백업이 없음','데이터베이스와 사진 저장소의 정기 백업이 설정되어 있지 않으면, 실수로 지운 기록을 되살릴 수 없습니다.','매일 자동으로 내보내는 백업과, 되살리는 방법을 적은 안내서를 만듭니다.','DB, 파일 저장소'],
+ ['l','오류가 나도 아무도 모름','화면에 오류가 나도 기록이 남지 않습니다.','오류 기록과 알림을 붙입니다.','전체']],
+move:[
+ ['m','호스팅 서비스의 정책으로 막히는 경우','해외 차단 원인이 호스팅 업체의 지역 정책이라면 설정으로는 풀리지 않습니다.','회사 명의 Cloudflare 계정으로 옮기고, 지역 차단 규칙을 직접 관리합니다.','호스팅'],
+ ['l','계정이 개인 명의로 흩어져 있음','앱을 만든 분의 개인 계정에 묶여 있으면 담당자가 바뀔 때 운영이 끊깁니다.','회사 명의 계정으로 옮기고 권한을 나눠 드립니다.','호스팅, DB, 인증']]};
+const SEV={h:'급함',m:'보통',l:'낮음'};
+function list(t){$('#list').innerHTML=F[t].map(([s,title,why,fix,where])=>`<div class="item"><span class="sev ${s}">${SEV[s]}</span><div><h3>${title}</h3><p>${why}</p><p class="fix"><b>고치는 방법:</b> ${fix}</p><p class="where">확인한 곳: ${where}</p></div></div>`).join('')}
+document.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));list(b.dataset.t)});
+const H=[
+ {id:'waf',t:'호스팅이나 Cloudflare의 보안 검사가 해외 접속을 의심하는 경우',how:'보안 설정에서 봇 차단, 접속 검사 강도, 국가별 규칙을 확인합니다. 설정으로 풀리면 지금 환경에서 고칠 수 있습니다.',s:['check','block']},
+ {id:'ip',t:'홍콩 통신사 주소의 평판 때문에 막히는 경우',how:'여러 사람이 같이 쓰는 주소는 평판 점수가 낮게 잡히기도 합니다. 차단 기록의 사유와 점수를 보고, 해당 지역을 예외로 두거나 검사 방식을 바꿉니다.',s:['check','block']},
+ {id:'policy',t:'호스팅 업체가 그 지역 서비스를 제공하지 않는 경우',how:'호스팅 업체의 이용 가능 지역 정책을 확인합니다. 이 경우는 설정으로 풀리지 않아 서버를 옮겨야 합니다.',s:['region']},
+ {id:'auth',t:'화면은 열리지만 로그인 메일이나 인증 요청이 막히는 경우',how:'인증 서비스 요청이 실패하는 지점을 봅니다. 로그인 메일이 늦거나 오지 않는지도 함께 확인합니다.',s:['login']}];
+let sym=null;
+function hyp(){$('#hyp').innerHTML=H.map(h=>`<li class="${sym&&h.s.includes(sym)?'hit':''}"><h3>${h.t}${sym&&h.s.includes(sym)?' · 먼저 볼 곳':''}</h3><p class="how">${h.how}</p></li>`).join('')}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sym=sym===b.dataset.s?null:b.dataset.s;document.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===sym));hyp()});
+list('now');hyp();
+</script>
+</body>
+</html>
