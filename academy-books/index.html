@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>학원별 QR 교재 주문 시연</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+:root{--bg:#F4F2FA;--sheet:#fff;--ink:#231F3A;--mute:#615C78;--line:#D6D1E6;--act:#4B3FB8;--soft:#ECE9FA;--ok:#1E7A4F;--bad:#B3261E;--sun:#F6C744}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+p{margin:0}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px 72px}
+header{padding:40px 0 24px;max-width:48em}
+h1{font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:clamp(30px,4.6vw,44px);line-height:1.2;margin:0 0 12px}
+h2{font-size:18px;margin:0 0 4px}
+h3{font-size:14.5px;margin:16px 0 6px}
+.lead{font-size:17px}
+.small{font-size:13px;color:var(--mute)}
+ol.try{margin:14px 0 8px;padding-left:1.3em}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.cap{font-size:12px;font-weight:700;color:var(--mute);margin:0 0 8px}
+.tabs{display:flex;gap:4px;border-bottom:1.5px solid var(--line);margin:10px 0 12px}
+.tabs button{border:0;background:none;padding:8px 12px;font-weight:500;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1.5px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--act)}
+.btn{min-height:40px;border:0;border-radius:8px;padding:0 14px;background:var(--act);color:#fff;font-weight:500}
+.btn.line{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.sm{min-height:30px;padding:0 10px;font-size:13px;border-radius:6px}
+.btn.full{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],input[type=number],input[type=tel],select{width:100%;min-height:40px;border:1.5px solid var(--line);border-radius:6px;padding:6px 9px;background:#fff}
+label{display:block;font-size:13px;font-weight:500;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:500;color:var(--mute);font-size:12.5px;background:#F8F7FC;white-space:nowrap}
+td.n,th.n{text-align:right}
+.scrollx{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.acad{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}
+.acad .qr svg{width:110px;height:110px;display:block}
+.url{font-size:12.5px;overflow-wrap:anywhere;color:var(--mute)}
+.st{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:#E9E7F2;white-space:nowrap}
+.st.paid{background:#DDF0E6;color:var(--ok)}.st.refund{background:#F7DEDB;color:var(--bad)}
+.phone{background:var(--ink);border-radius:28px;padding:12px;position:sticky;top:12px}
+.screen{background:#fff;border-radius:18px;height:680px;overflow-y:auto;padding:14px}
+.addr{font-size:11.5px;background:#F1EFF8;border-radius:6px;padding:4px 8px;margin-bottom:10px;color:var(--mute);overflow-wrap:anywhere}
+.hero{background:var(--sun);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.hero b{font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:22px;display:block;line-height:1.2}
+.seg{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.seg button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:13.5px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.book{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;border-top:1px solid #EEEAF6;padding:9px 0}
+.book .t{font-size:14px;font-weight:500}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:34px;height:34px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font-weight:700}
+.sum{display:flex;justify-content:space-between;font-weight:700;margin-top:10px}
+.msg{font-size:13px;font-weight:500;margin-top:8px;min-height:1.2em}
+.msg.ok{color:var(--ok)}.msg.err{color:var(--bad)}
+.done{background:var(--soft);border-radius:10px;padding:12px;margin-top:8px}
+.stars button{border:0;background:none;font-size:24px;color:#C9C3DD;padding:0 2px}
+.stars button.on{color:#E2A400}
+.match{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px}
+.match label{display:flex;gap:6px;align-items:center;margin:0;font-weight:400;font-size:13.5px}
+.docs{margin-top:44px;max-width:56em}
+.docs ul{padding-left:1.2em}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}.phone{position:static}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>학원마다 QR 하나, 학부모는 로그인 없이 우리 학원 교재만 주문합니다</h1>
+  <p class="lead">공고의 두 화면(총판 관리자 백오피스, 학부모용 주문 웹)을 나란히 놓았습니다.</p>
+  <ol class="try">
+    <li>왼쪽 관리자 화면에서 학원을 하나 추가해 보세요. 전용 주소와 QR이 바로 만들어집니다.</li>
+    <li>학원 옆의 <b>휴대폰으로 열기</b>를 누르면, QR을 찍은 학부모 화면이 오른쪽에 열립니다. 학년을 고르면 그 학원이 지정한 교재만 보입니다.</li>
+    <li>주문하고 결제(시험 모드)를 마친 뒤 <b>주문 조회</b>에서 주문번호와 연락처 뒤 4자리로 다시 찾아보세요. 관리자 화면의 주문 집계와 배송 상태도 함께 바뀝니다.</li>
+  </ol>
+  <p class="small">학원, 교재, 출판사, 주문은 모두 지어낸 예시입니다. 결제와 문자는 실제로 일어나지 않고, 새로 고치면 처음 상태로 돌아갑니다.</p>
+</header>
+
+<div class="grid">
+  <section class="sheet" aria-labelledby="h-adm">
+    <p class="cap">총판 관리자 · PC</p>
+    <h2 id="h-adm">교재 판매몰 관리</h2>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="acad" aria-selected="true">학원</button>
+      <button role="tab" data-tab="book" aria-selected="false">교재와 학원별 지정</button>
+      <button role="tab" data-tab="order" aria-selected="false">주문 집계</button>
+    </div>
+
+    <div data-pane="acad">
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end">
+        <div><label for="newAcad" style="margin-top:0">새 거래 학원 이름</label><input type="text" id="newAcad" placeholder="예: 한빛국어학원"></div>
+        <button class="btn" id="addAcad">학원 추가</button>
+      </div>
+      <p class="msg" id="acadMsg"></p>
+      <div id="acads"></div>
+    </div>
+
+    <div data-pane="book" hidden>
+      <div class="scrollx"><table><thead><tr><th>교재</th><th>출판사</th><th class="n">정가</th><th class="n">판매가</th><th>재고</th></tr></thead><tbody id="books"></tbody></table></div>
+      <h3>학원별 지정 교재</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><label for="mAcad" style="margin-top:0">학원</label><select id="mAcad"></select></div>
+        <div><label for="mGrade" style="margin-top:0">학년</label><select id="mGrade"></select></div>
+      </div>
+      <div class="match" id="match"></div>
+      <p class="small" style="margin-top:6px">체크하면 그 학원·학년 학부모 화면에 바로 나타납니다.</p>
+    </div>
+
+    <div data-pane="order" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:end;gap:8px;flex-wrap:wrap"><h3 style="margin:0">학원별 교재 수량</h3><button class="btn sm line" id="csv">엑셀(CSV) 내려받기</button></div>
+      <div class="scrollx" style="margin-top:8px"><table><thead><tr><th>학원</th><th>교재</th><th class="n">수량</th><th class="n">금액</th></tr></thead><tbody id="agg"></tbody></table></div>
+      <h3>주문 목록</h3>
+      <div class="scrollx"><table><thead><tr><th>주문번호</th><th>학원 · 학생</th><th>연락처</th><th>교재</th><th class="n">금액</th><th>결제</th><th>배송</th><th></th></tr></thead><tbody id="orders"></tbody></table></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-ph">
+    <p class="cap" id="h-ph">학부모 휴대폰 · QR로 접속</p>
+    <div class="phone"><div class="screen" id="ph"></div></div>
+  </section>
+</div>
+
+<section class="docs" aria-labelledby="h-docs">
+  <h2 id="h-docs">실제로 만들 때</h2>
+  <ul>
+    <li><b>직접 제작을 권하는 이유:</b> 쇼핑몰 솔루션은 "학원마다 다른 주소로 들어와 그 학원 교재만 보이고, 학원별로 묶어 집계"하는 구조를 기본으로 지원하지 않아 꾸며 쓰는 비용이 더 듭니다. 화면 수가 적어 직접 만들어도 예산과 기간 안에 들어오고, 이후 학원 수가 늘어도 월 이용료가 없습니다.</li>
+    <li><b>학원 주소와 QR:</b> 학원을 등록하면 추측하기 어려운 학원 코드가 붙은 주소와 QR(인쇄용 PNG)을 자동으로 만듭니다. 주소를 바꿔야 하면 새 코드를 발급하고 옛 QR은 막을 수 있습니다.</li>
+    <li><b>로그인 없는 주문 조회:</b> 결제가 끝나면 주문 조회 주소를 문자로 보내고, 주문번호와 연락처 뒤 4자리로도 다시 찾을 수 있게 합니다. 여러 번 틀리면 잠시 막아 다른 사람 주문을 넘겨볼 수 없게 합니다.</li>
+    <li><b>결제:</b> 국내 PG를 연동해 카드, 간편결제, 계좌이체를 받고, 환불은 관리자 화면에서 PG 취소까지 한 번에 처리합니다. PG 계약은 총판 명의로 합니다.</li>
+  </ul>
+</section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>n.toLocaleString()+'원';
+const GRADES=['초6','중1','중2','중3','고1'];
+const code=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';return[...crypto.getRandomValues(new Uint8Array(6))].map(x=>a[x%a.length]).join('')};
+let books=[
+ {id:1,t:'중2 수학 개념편',pub:'가나출판',list:16000,price:14400,stock:'판매중'},
+ {id:2,t:'중2 수학 유형 연습',pub:'가나출판',list:15000,price:13500,stock:'판매중'},
+ {id:3,t:'중1 영어 문법 기초',pub:'다라교육',list:14000,price:12600,stock:'판매중'},
+ {id:4,t:'중1 영어 독해 20일',pub:'다라교육',list:13000,price:11700,stock:'품절'},
+ {id:5,t:'고1 국어 문학 읽기',pub:'마바북스',list:18000,price:16200,stock:'판매중'},
+ {id:6,t:'중3 과학 핵심 정리',pub:'마바북스',list:17000,price:15300,stock:'판매중'}];
+let acads=[{id:1,name:'햇살수학학원',code:'h7k2mp',map:{'중2':[1,2]}},{id:2,name:'바른영어학원',code:'b3qx9w',map:{'중1':[3,4]}}];
+let orders=[{no:'B-1001',acad:1,student:'김하늘',phone:'000-0000-4821',items:[[1,1],[2,1]],pay:'paid',ship:'준비 중',star:0}];
+let seq=1002,phAcad=1,phGrade=null,cart={},phView='shop',lastOrder=null;
+const acadOf=id=>acads.find(a=>a.id===id),bookOf=id=>books.find(b=>b.id===id);
+const urlOf=a=>`books.example.com/a/${a.code}`;
+const total=o=>o.items.reduce((s,[b,q])=>s+bookOf(b).price*q,0);
+function qrSvg(text){try{const q=qrcode(0,'M');q.addData('https://'+text);q.make();return q.createSvgTag({cellSize:3,margin:2,scalable:true})}catch(e){return'<p class="small">QR</p>'}}
+
+/* 관리자 */
+function renderAcads(){
+  $('#acads').innerHTML=acads.map(a=>`<div class="acad"><div class="qr" aria-label="${esc(a.name)} QR">${qrSvg(urlOf(a))}</div><div><b>${esc(a.name)}</b><p class="url">${urlOf(a)}</p><p class="small">지정 교재 ${Object.values(a.map).flat().length}권 · 주문 ${orders.filter(o=>o.acad===a.id).length}건</p><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm" data-open="${a.id}">휴대폰으로 열기</button><button class="btn sm line" data-recode="${a.id}">주소 새로 발급</button></div></div></div>`).join('');
+  const keep=$('#mAcad').value;$('#mAcad').innerHTML=acads.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');if(keep)$('#mAcad').value=keep;
+  if(!$('#mGrade').options.length)$('#mGrade').innerHTML=GRADES.map(g=>`<option>${g}</option>`).join('');
+}
+$('#addAcad').addEventListener('click',()=>{
+  const n=$('#newAcad').value.trim();if(!n){$('#acadMsg').className='msg err';$('#acadMsg').textContent='학원 이름을 넣어 주세요.';return}
+  if(acads.some(a=>a.name===n)){$('#acadMsg').className='msg err';$('#acadMsg').textContent='이미 등록된 학원입니다.';return}
+  const a={id:Math.max(...acads.map(x=>x.id))+1,name:n,code:code(),map:{}};acads.push(a);$('#newAcad').value='';
+  $('#acadMsg').className='msg ok';$('#acadMsg').textContent=`${n} 등록. 전용 주소와 QR을 만들었습니다. '교재와 학원별 지정'에서 교재를 골라 주세요.`;renderAll();
+});
+$('#acads').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.open){phAcad=+b.dataset.open;phGrade=null;cart={};phView='shop';renderPhone();return}
+  if(b.dataset.recode){const a=acadOf(+b.dataset.recode),old=a.code;a.code=code();$('#acadMsg').className='msg ok';$('#acadMsg').textContent=`${a.name} 주소를 새로 발급했습니다. 옛 주소(${old})로 들어오면 "만료된 QR" 안내가 나옵니다.`;renderAll()}
+});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)});
+function renderBooks(){
+  $('#books').innerHTML=books.map(b=>`<tr><td>${esc(b.t)}</td><td>${esc(b.pub)}</td><td class="n">${won(b.list)}</td><td class="n"><input type="number" data-price="${b.id}" value="${b.price}" min="0" step="100" style="width:100px;min-height:32px;text-align:right"></td><td><select data-stock="${b.id}" style="min-height:32px;width:96px">${['판매중','품절'].map(s=>`<option${s===b.stock?' selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('');
+  renderMatch();
+}
+function renderMatch(){const a=acadOf(+$('#mAcad').value)||acads[0],g=$('#mGrade').value||GRADES[0],sel=a.map[g]||[];
+  $('#match').innerHTML=books.map(b=>`<label><input type="checkbox" data-m="${b.id}"${sel.includes(b.id)?' checked':''}> ${esc(b.t)}</label>`).join('')}
+$('#mAcad').addEventListener('change',renderMatch);$('#mGrade').addEventListener('change',renderMatch);
+$('#match').addEventListener('change',e=>{const a=acadOf(+$('#mAcad').value),g=$('#mGrade').value,id=+e.target.dataset.m;a.map[g]=a.map[g]||[];if(e.target.checked)a.map[g].push(id);else a.map[g]=a.map[g].filter(x=>x!==id);if(!a.map[g].length)delete a.map[g];renderAcads();renderPhone()});
+$('#books').addEventListener('change',e=>{const t=e.target;if(t.dataset.price)bookOf(+t.dataset.price).price=Math.max(0,+t.value||0);if(t.dataset.stock)bookOf(+t.dataset.stock).stock=t.value;renderPhone();renderOrders()});
+function renderOrders(){
+  const agg={};orders.filter(o=>o.pay==='paid').forEach(o=>o.items.forEach(([b,q])=>{const k=o.acad+'|'+b;agg[k]=(agg[k]||0)+q}));
+  $('#agg').innerHTML=Object.entries(agg).map(([k,q])=>{const[a,b]=k.split('|').map(Number);return`<tr><td>${esc(acadOf(a).name)}</td><td>${esc(bookOf(b).t)}</td><td class="n">${q}</td><td class="n">${won(bookOf(b).price*q)}</td></tr>`}).join('')||'<tr><td colspan="4" class="small">결제된 주문이 없습니다.</td></tr>';
+  $('#orders').innerHTML=orders.map(o=>`<tr><td>${o.no}</td><td>${esc(acadOf(o.acad).name)}<br><span class="small">${esc(o.student)}</span></td><td>***-****-${esc(o.phone.slice(-4))}</td><td class="small">${o.items.map(([b,q])=>esc(bookOf(b).t)+' ×'+q).join('<br>')}</td><td class="n">${won(total(o))}</td><td><span class="st ${o.pay}">${o.pay==='paid'?'결제 완료':'환불'}</span></td><td>${o.pay==='paid'?`<select data-ship="${o.no}" style="min-height:32px;width:96px">${['준비 중','배송 중','배송 완료'].map(s=>`<option${s===o.ship?' selected':''}>${s}</option>`).join('')}</select>`:'–'}</td><td>${o.pay==='paid'&&o.ship==='준비 중'?`<button class="btn sm line" data-refund="${o.no}">환불</button>`:''}</td></tr>`).join('');
+}
+$('#orders').addEventListener('change',e=>{const n=e.target.dataset.ship;if(!n)return;orders.find(o=>o.no===n).ship=e.target.value;renderOrders();renderPhone()});
+$('#orders').addEventListener('click',e=>{const n=e.target.closest('button')?.dataset.refund;if(!n)return;orders.find(o=>o.no===n).pay='refund';renderOrders();renderPhone()});
+$('#csv').addEventListener('click',()=>{
+  const rows=[['주문번호','학원','학생','연락처 뒤 4자리','교재','수량','금액','결제','배송']];
+  orders.forEach(o=>o.items.forEach(([b,q])=>rows.push([o.no,acadOf(o.acad).name,o.student,o.phone.slice(-4),bookOf(b).t,q,bookOf(b).price*q,o.pay==='paid'?'결제 완료':'환불',o.ship])));
+  const csv='﻿'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='교재주문_예시.csv';a.click();
+});
+
+/* 학부모 화면 */
+function renderPhone(){
+  const a=acadOf(phAcad);
+  if(phView==='lookup')return renderLookup();
+  if(phView==='done')return renderDone();
+  const grades=GRADES.filter(g=>a.map[g]?.length);
+  let h=`<div class="addr">${urlOf(a)}</div><div class="hero"><span class="small" style="color:#5A4A00">교재 주문</span><b>${esc(a.name)}</b></div>`;
+  h+=`<p class="small">앱 설치나 로그인 없이 주문합니다.</p><h3>학년</h3><div class="seg">${grades.map(g=>`<button data-g="${g}" aria-pressed="${g===phGrade}">${g}</button>`).join('')||'<span class="small">아직 지정된 교재가 없습니다.</span>'}</div>`;
+  if(phGrade&&a.map[phGrade]){
+    h+=`<h3>우리 학원 지정 교재</h3>`+a.map[phGrade].map(id=>{const b=bookOf(id),q=cart[id]||0,out=b.stock==='품절';return`<div class="book"><div><p class="t">${esc(b.t)}</p><p class="small">${esc(b.pub)} · <s>${won(b.list)}</s> <b style="color:var(--ink)">${won(b.price)}</b>${out?' · <b style="color:var(--bad)">품절</b>':''}</p></div><div class="qty"><button data-dec="${id}" aria-label="${esc(b.t)} 빼기"${out||!q?' disabled':''}>−</button><span aria-live="polite">${q}</span><button data-inc="${id}" aria-label="${esc(b.t)} 담기"${out?' disabled':''}>+</button></div></div>`}).join('');
+    const sum=Object.entries(cart).reduce((s,[id,q])=>s+bookOf(+id).price*q,0);
+    h+=`<div class="sum"><span>합계</span><span>${won(sum)}</span></div><label for="stu">학생 이름</label><input type="text" id="stu" value="이도윤"><label for="tel">학부모 휴대폰</label><input type="tel" id="tel" value="000-0000-1234" inputmode="tel"><label for="ship">받는 곳</label><select id="ship"><option>학원으로 일괄 배송</option><option>집으로 배송</option></select><button class="btn full" id="payBtn" style="margin-top:12px"${sum?'':' disabled'}>${won(sum)} 결제하기 (시험 모드)</button><p class="msg" id="pMsg"></p>`;
+  }
+  h+=`<button class="btn line full" id="toLookup" style="margin-top:14px">주문 조회</button>`;
+  $('#ph').innerHTML=h;
+}
+function renderDone(){const o=lastOrder;$('#ph').innerHTML=`<div class="addr">${urlOf(acadOf(o.acad))}/done</div><div class="done"><b>주문이 끝났습니다</b><p class="small">주문번호 <b style="color:var(--ink)">${o.no}</b> · ${won(total(o))}</p><p class="small" style="margin-top:6px">주문 조회 주소를 ***-****-${o.phone.slice(-4)} 번호로 보냈습니다(시연이라 실제 발송 없음). 주문번호와 연락처 뒤 4자리로도 다시 찾을 수 있습니다.</p></div><h3>이용은 어떠셨나요?</h3><div class="stars" role="group" aria-label="만족도">${[1,2,3,4,5].map(i=>`<button data-star="${i}" class="${i<=o.star?'on':''}" aria-label="${i}점">★</button>`).join('')}</div><button class="btn line full" id="toLookup" style="margin-top:14px">주문 조회</button><button class="btn line full" id="toShop" style="margin-top:6px">처음으로</button>`}
+function renderLookup(f){$('#ph').innerHTML=`<div class="addr">books.example.com/lookup</div><h2>주문 조회</h2><p class="small">로그인 없이 주문번호와 연락처 뒤 4자리로 찾습니다.</p><label for="lNo">주문번호</label><input type="text" id="lNo" value="${esc(f?.no??lastOrder?.no??'B-1001')}"><label for="lTel">연락처 뒤 4자리</label><input type="tel" id="lTel" inputmode="numeric" maxlength="4" value="${esc(f?.tel??'')}" placeholder="예: 1234"><button class="btn full" id="doLookup" style="margin-top:10px">조회</button><div id="lRes" class="msg"></div><button class="btn line full" id="toShop" style="margin-top:14px">처음으로</button>`}
+let tries=0;
+$('#ph').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.g){phGrade=b.dataset.g;renderPhone();return}
+  if(b.dataset.inc){cart[b.dataset.inc]=(cart[b.dataset.inc]||0)+1;renderPhone();return}
+  if(b.dataset.dec){cart[b.dataset.dec]=Math.max(0,(cart[b.dataset.dec]||0)-1);if(!cart[b.dataset.dec])delete cart[b.dataset.dec];renderPhone();return}
+  if(b.dataset.star){lastOrder.star=+b.dataset.star;renderDone();return}
+  if(b.id==='toLookup'){phView='lookup';renderPhone();return}
+  if(b.id==='toShop'){phView='shop';renderPhone();return}
+  if(b.id==='payBtn'){const stu=$('#stu').value.trim(),tel=$('#tel').value.replace(/\D/g,'');if(!stu||tel.length<10){$('#pMsg').className='msg err';$('#pMsg').textContent='학생 이름과 휴대폰 번호를 확인해 주세요.';return}
+    const o={no:'B-'+seq++,acad:phAcad,student:stu,phone:$('#tel').value,items:Object.entries(cart).map(([id,q])=>[+id,q]),pay:'paid',ship:'준비 중',star:0,to:$('#ship').value};orders.unshift(o);lastOrder=o;cart={};phView='done';renderAll();return}
+  if(b.id==='doLookup'){const no=$('#lNo').value.trim(),tel=$('#lTel').value.trim(),r=$('#lRes');
+    if(tries>=5){r.className='msg err';r.textContent='여러 번 틀려 5분 동안 조회를 막았습니다.';return}
+    const o=orders.find(x=>x.no===no&&x.phone.slice(-4)===tel);
+    if(!o){tries++;r.className='msg err';r.textContent=`일치하는 주문이 없습니다. (${tries}/5)`;return}
+    tries=0;r.className='msg ok';r.innerHTML=`${esc(acadOf(o.acad).name)} · ${o.items.map(([b,q])=>esc(bookOf(b).t)+' ×'+q).join(', ')}<br>${won(total(o))} · ${o.pay==='paid'?'결제 완료':'환불 완료'} · 배송 <b>${esc(o.ship)}</b>`}
+});
+function renderAll(){renderAcads();renderBooks();renderOrders();renderPhone()}
+renderAll();
+</script>
+</body>
+</html>

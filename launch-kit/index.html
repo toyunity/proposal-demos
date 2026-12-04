@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>바이브코딩 서비스 상용화 시연: 결제, 파일 저장, 월 비용</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F1F3F2;--sheet:#fff;--ink:#1B2A2F;--mute:#5C6B70;--line:#CFD8D6;--act:#0F6B5C;--warn:#A15C00;--bad:#B3261E;--soft:#E4F0EC}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.65 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+p{margin:0}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 72px}
+header{padding:42px 0 26px;max-width:46em}
+h1{font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:clamp(26px,4vw,38px);line-height:1.3;letter-spacing:-.02em;margin:0 0 14px}
+h2{font-family:"Nanum Myeongjo",serif;font-size:21px;margin:0 0 4px}
+h3{font-size:14.5px;margin:14px 0 6px}
+.lead{font-size:17px}
+.small{font-size:13px;color:var(--mute)}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 6px;counter-reset:s}
+.flow div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13.5px}
+.flow div b{display:block;font-size:14px}
+.sec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:26px;align-items:start}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+.sheet.dark{background:#1B2A2F;color:#E8EFEC;border-color:#1B2A2F}
+.sheet.dark .small{color:#A9BAB5}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.plans button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:10px;text-align:left}
+.plans button[aria-pressed=true]{border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act);background:var(--soft)}
+.btn{min-height:42px;border:0;border-radius:8px;padding:0 16px;background:var(--act);color:#fff;font-weight:500}
+.btn.line{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px}
+.btn.warn{background:var(--warn)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pg{border:2px dashed var(--line);border-radius:10px;padding:14px;margin-top:12px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chk{display:flex;gap:8px;align-items:center;font-size:13.5px;margin-top:10px}
+.chk input{width:18px;height:18px}
+.log{list-style:none;margin:8px 0 0;padding:0;font:13px/1.55 "Noto Sans KR",sans-serif;max-height:460px;overflow-y:auto}
+.log li{border-top:1px solid #31444A;padding:6px 0;display:grid;grid-template-columns:62px 1fr;gap:8px}
+.log li .w{font-weight:700}
+.log li.ok .w{color:#7FD6B8}.log li.bad .w{color:#FF9B8F}.log li.inf .w{color:#C9D6D2}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;background:var(--soft);color:var(--act)}
+.badge.no{background:#F7DEDB;color:var(--bad)}
+input[type=number],input[type=text],select{width:100%;min-height:38px;border:1.5px solid var(--line);border-radius:6px;padding:6px 9px;background:#fff}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
+.grid3 label{font-size:12.5px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:12.5px}
+td.n{text-align:right;white-space:nowrap}
+tfoot td{font-weight:700;border-bottom:0}
+.files{list-style:none;margin:10px 0 0;padding:0}
+.files li{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+.link{font-size:12.5px;overflow-wrap:anywhere;color:var(--mute)}
+.cl{list-style:none;margin:8px 0 0;padding:0}
+.cl li{padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.cl li b{display:inline-block;min-width:4.5em}
+.docs{margin-top:40px;max-width:56em}
+.docs ul{padding-left:1.2em}
+@media(max-width:900px){.sec,.flow{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>무료 서버에서 돌던 서비스를, 돈을 받고 운영할 수 있는 상태로 옮깁니다</h1>
+  <p class="lead">공고에 적어 주신 세 가지(상용 서버, 파일 저장 공간, 유료 결제)가 실제로 어떻게 움직이는지 눌러 보실 수 있게 만들었습니다. 개발을 모르셔도 "무엇을 어디에 맡기고, 돈은 어디서 나가는지"를 이 화면으로 설명드리려는 것이 목적입니다.</p>
+  <div class="flow" aria-label="상용화 후 구조">
+    <div><b>① 사용자 화면</b>지금 만드신 화면 그대로</div>
+    <div><b>② 상용 서버</b>회사 명의 계정, 유료 요금제</div>
+    <div><b>③ 파일 저장소</b>비공개 보관, 열람 주소는 10분짜리</div>
+    <div><b>④ 결제(PG)</b>결제 확인은 반드시 서버에서</div>
+  </div>
+  <p class="small">요금제, 금액, 단가는 모두 설명용 가정값입니다. 결제와 파일 업로드는 이 브라우저 안에서만 흉내 내며, 어디에도 전송되지 않습니다.</p>
+</header>
+
+<div class="sec">
+  <section class="sheet" aria-labelledby="h-pay">
+    <span class="badge">1. 결제</span>
+    <h2 id="h-pay">결제가 성공했다는 걸 누가 확인하나요?</h2>
+    <p class="small">브라우저가 "결제됐어요"라고 말하는 것만 믿으면, 금액을 고쳐 보내는 사람에게 뚫립니다. 그래서 결제 대행사(PG)에 서버가 직접 다시 물어보고, 금액이 맞을 때만 이용권을 줍니다.</p>
+    <div class="plans" role="group" aria-label="요금제">
+      <button data-plan="once" aria-pressed="true"><b>건별 검토</b><br><span class="small">9,900원 · 문서 1건</span></button>
+      <button data-plan="month" aria-pressed="false"><b>월 이용권</b><br><span class="small">29,000원 · 30일</span></button>
+    </div>
+    <label class="chk"><input type="checkbox" id="tamper"> 브라우저에서 금액을 100원으로 바꿔 보내 보기 (악의적인 사용자 흉내)</label>
+    <div class="row"><button class="btn" id="pay">결제하기</button><button class="btn line" id="refund" disabled>마지막 결제 환불</button></div>
+    <div class="pg" id="pgWin" hidden>
+      <p><b>결제창 (시험 모드)</b> · <span id="pgAmt"></span></p>
+      <p class="small">실제로는 PG사의 결제창이 뜨고 카드 정보는 우리 서버에 오지 않습니다.</p>
+      <div class="row"><button class="btn sm" data-pg="ok">결제 성공</button><button class="btn sm line" data-pg="cancel">사용자가 취소</button><button class="btn sm warn" data-pg="fail">카드 승인 실패</button></div>
+    </div>
+    <p style="margin-top:12px">이용권: <span id="pass" class="badge no">없음</span></p>
+  </section>
+
+  <section class="sheet dark" aria-labelledby="h-log">
+    <span class="badge">서버에서 일어나는 일</span>
+    <h2 id="h-log" style="color:#fff">결제 기록</h2>
+    <p class="small">운영 중 문제가 생기면 이 기록을 보고 "결제는 됐는데 이용권이 안 들어갔다" 같은 문의에 답합니다. 같은 결제 알림이 두 번 와도 이용권은 한 번만 줍니다.</p>
+    <ul class="log" id="log"></ul>
+  </section>
+</div>
+
+<div class="sec">
+  <section class="sheet" aria-labelledby="h-file">
+    <span class="badge">2. 파일 저장</span>
+    <h2 id="h-file">검토할 계약서는 어디에, 얼마나 보관하나요?</h2>
+    <p class="small">법률 문서는 민감한 자료라 누구나 주소만 알면 열리는 방식은 쓰지 않습니다. 파일은 비공개 저장소에 두고, 볼 때마다 10분 뒤 만료되는 주소를 새로 만듭니다. 보관 기간이 지나면 자동으로 지웁니다.</p>
+    <div class="grid3" style="margin-top:10px">
+      <div><label for="who">지금 로그인한 사용자</label><select id="who"><option value="a">사용자 A</option><option value="b">사용자 B</option></select></div>
+      <div><label for="keep">보관 기간</label><select id="keep"><option value="30">30일</option><option value="90">90일</option><option value="0">검토 끝나면 바로 삭제</option></select></div>
+      <div><label for="up">파일 올리기</label><input type="file" id="up" accept=".pdf,.doc,.docx,.hwp,.txt,image/*"></div>
+    </div>
+    <ul class="files" id="files"></ul>
+  </section>
+
+  <section class="sheet" aria-labelledby="h-cost">
+    <span class="badge">3. 월 비용</span>
+    <h2 id="h-cost">상용화하면 매달 얼마가 나가나요?</h2>
+    <p class="small">회색 칸의 단가는 설명용 가정값입니다. 착수 첫 주에 실제 요금표로 바꿔, 사용자 수에 따라 얼마가 되는지 이 표로 드립니다.</p>
+    <div class="grid3" style="margin-top:10px">
+      <div><label for="c_users">월 유료 결제 건수</label><input type="number" id="c_users" value="200" min="0"></div>
+      <div><label for="c_avg">평균 결제 금액(원)</label><input type="number" id="c_avg" value="15000" min="0"></div>
+      <div><label for="c_docs">월 검토 문서 수</label><input type="number" id="c_docs" value="600" min="0"></div>
+      <div><label for="c_srv">서버 요금(원/월, 가정)</label><input type="number" id="c_srv" value="30000" min="0" style="background:#EEF1F0"></div>
+      <div><label for="c_ai">AI 사용료(원/문서, 가정)</label><input type="number" id="c_ai" value="150" min="0" style="background:#EEF1F0"></div>
+      <div><label for="c_pg">PG 수수료(%, 가정)</label><input type="number" id="c_pg" value="3.3" step="0.1" min="0" style="background:#EEF1F0"></div>
+    </div>
+    <table><thead><tr><th>나가는 곳</th><th>누구 명의</th><th class="n">월 금액</th></tr></thead><tbody id="cost"></tbody><tfoot><tr><td colspan="2">합계</td><td class="n" id="costSum"></td></tr></tfoot></table>
+    <p class="small" id="costNote" style="margin-top:8px"></p>
+  </section>
+</div>
+
+<section class="sheet" style="margin-top:26px" aria-labelledby="h-ops">
+  <span class="badge">4. 운영 안내서 미리 보기</span>
+  <h2 id="h-ops">개발자 없이 대표님이 직접 확인하실 것</h2>
+  <ul class="cl">
+    <li><b>매일</b> PG 관리자 화면의 결제·환불 내역과 우리 서비스의 결제 기록이 같은지 (다르면 기록 화면 캡처를 보내 주시면 됩니다)</li>
+    <li><b>매주</b> 서버 상태 화면의 오류 수, 저장소 사용량</li>
+    <li><b>매달</b> 서버·저장소·AI·PG 청구서. 예상보다 20% 넘게 늘면 알림이 오도록 결제 한도 알림을 걸어 둡니다</li>
+    <li><b>문제가 생기면</b> "언제, 누가, 어떤 화면에서" 세 가지만 알려 주시면 기록으로 원인을 찾습니다</li>
+  </ul>
+</section>
+
+<section class="docs" aria-labelledby="h-docs">
+  <h2 id="h-docs">실제로 만들 때</h2>
+  <ul>
+    <li><b>서버:</b> 지금 코드를 먼저 읽고, 고칠 것이 가장 적은 곳으로 옮깁니다. 지금처럼 Vercel을 유료 요금제로 올리는 방법과, 클라우드 서버로 옮기는 방법을 비용과 함께 비교해 드리고 고르시게 합니다. 모든 계정은 대표님 명의로 만듭니다.</li>
+    <li><b>파일:</b> 클라우드 저장소(비공개)에 두고 만료되는 주소로만 엽니다. 웹하드 같은 외부 저장소는 권한 관리와 자동 삭제가 어려워 권하지 않습니다.</li>
+    <li><b>결제:</b> 건별 결제와 정기 결제를 모두 지원하는 국내 PG 중에서 고르고, 사업자 심사 서류 준비부터 함께 합니다. 결제 확인과 환불은 서버에서 PG에 직접 확인한 결과로만 처리합니다.</li>
+    <li><b>설명:</b> 이 화면 같은 그림과 표로 "무엇이 어디에 있고 돈이 어디서 나가는지"를 정리한 운영 안내서를 드리고, 마지막 날 화면을 함께 보며 직접 해 보시게 합니다.</li>
+  </ul>
+</section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const won=n=>Math.round(n).toLocaleString()+'원';
+const PLANS={once:{n:'건별 검토',p:9900},month:{n:'월 이용권',p:29000}};
+let plan='once',pending=null,lastPaid=null,seq=1;
+const paid=new Set();
+const log=(w,m,k='inf')=>{const d=new Date();const t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');const li=document.createElement('li');li.className=k;li.innerHTML=`<span>${t}</span><span><span class="w">${w}</span> ${m}</span>`;$('#log').prepend(li)};
+document.querySelector('.plans').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;plan=b.dataset.plan;document.querySelectorAll('.plans button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#pay').addEventListener('click',()=>{
+  const p=PLANS[plan],sent=$('#tamper').checked?100:p.p,id='ORD-'+String(seq++).padStart(4,'0');
+  pending={id,plan,expect:p.p,sent};
+  log('주문 생성',`${id} · ${p.n} · 서버가 정한 금액 ${won(p.p)}`);
+  $('#pgAmt').textContent=`${p.n} ${won(sent)}${sent!==p.p?' (브라우저에서 바뀐 금액)':''}`;$('#pgWin').hidden=false;
+});
+$('#pgWin').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!pending)return;const o=pending;$('#pgWin').hidden=true;pending=null;
+  if(b.dataset.pg==='cancel'){log('취소',`${o.id} · 사용자가 결제창을 닫음. 돈은 나가지 않았고 이용권도 없음`);return}
+  if(b.dataset.pg==='fail'){log('승인 실패',`${o.id} · 카드사 거절. 사용자에게 다른 결제 수단 안내`,'bad');return}
+  log('PG 알림',`${o.id} · "결제 완료" 알림 도착 (금액 ${won(o.sent)})`);
+  log('서버 확인',`${o.id} · PG에 직접 다시 조회 → 실제 결제 ${won(o.sent)}, 주문 금액 ${won(o.expect)}`);
+  if(o.sent!==o.expect){log('거절',`${o.id} · 금액이 달라 이용권을 주지 않고 자동 결제 취소. 관리자에게 알림`,'bad');return}
+  if(paid.has(o.id)){log('중복 무시',`${o.id} · 이미 처리한 결제`);return}
+  paid.add(o.id);lastPaid=o;
+  log('완료',`${o.id} · ${PLANS[o.plan].n} 이용권 지급`,'ok');
+  log('PG 알림',`${o.id} · 같은 알림이 한 번 더 도착 (네트워크 재전송)`);log('중복 무시',`${o.id} · 이미 처리한 결제라 이용권을 또 주지 않음`);
+  $('#pass').textContent=PLANS[o.plan].n+(o.plan==='month'?' · 30일 남음':' · 1건 남음');$('#pass').className='badge';$('#refund').disabled=false;
+});
+$('#refund').addEventListener('click',()=>{if(!lastPaid)return;log('환불 요청',`${lastPaid.id} · 관리자가 환불 버튼 누름`);log('완료',`${lastPaid.id} · PG 환불 승인 확인 후 이용권 회수`,'ok');lastPaid=null;$('#pass').textContent='없음';$('#pass').className='badge no';$('#refund').disabled=true});
+log('준비','결제 기록이 여기에 쌓입니다. 왼쪽에서 결제를 해 보세요.');
+
+/* 파일 */
+let files=[{owner:'a',name:'임대차계약서_예시.pdf',size:182000,keep:30,at:Date.now()-86400e3*3},{owner:'b',name:'용역계약서_예시.docx',size:96000,keep:90,at:Date.now()-86400e3*40}];
+const rnd=()=>{const a='abcdefghijkmnopqrstuvwxyz23456789';return[...crypto.getRandomValues(new Uint8Array(24))].map(x=>a[x%a.length]).join('')};
+function renderFiles(){
+  const me=$('#who').value;
+  $('#files').innerHTML=files.map((f,i)=>{const mine=f.owner===me;const left=f.keep?Math.max(0,f.keep-Math.floor((Date.now()-f.at)/86400e3)):0;
+    return`<li><b>${f.name}</b> <span class="small">${(f.size/1024).toFixed(0)}KB · 사용자 ${f.owner.toUpperCase()} · ${f.keep?left+'일 뒤 자동 삭제':'검토 후 바로 삭제'}</span><div class="row">${mine?`<button class="btn sm" data-open="${i}">열람 주소 만들기</button><button class="btn sm line" data-del="${i}">지금 삭제</button>`:`<button class="btn sm line" data-open="${i}">다른 사람 파일 열어 보기</button>`}</div><p class="link" id="lk${i}"></p></li>`}).join('')||'<li class="small">올린 파일이 없습니다.</li>';
+}
+$('#who').addEventListener('change',renderFiles);
+$('#up').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;files.unshift({owner:$('#who').value,name:f.name,size:f.size,keep:+$('#keep').value,at:Date.now()});e.target.value='';renderFiles()});
+$('#files').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.del){files.splice(+b.dataset.del,1);renderFiles();return}
+  const i=+b.dataset.open,f=files[i],me=$('#who').value,el=$('#lk'+i);
+  if(f.owner!==me){el.innerHTML='<span class="badge no">거절</span> 서버가 소유자를 확인해 주소를 만들어 주지 않습니다.';return}
+  const until=new Date(Date.now()+600e3);el.innerHTML=`files.example.com/${f.owner}/${rnd()}?expires=${until.getHours()}:${String(until.getMinutes()).padStart(2,'0')} <span class="badge">10분 뒤 만료</span>`;
+});
+renderFiles();
+
+/* 비용 */
+function renderCost(){
+  const v=id=>Math.max(0,+$('#'+id).value||0);
+  const sales=v('c_users')*v('c_avg');
+  const rows=[['상용 서버','대표님 명의 계정',v('c_srv')],['파일 저장소','대표님 명의 계정',Math.max(1000,v('c_docs')*0.3/1024*40)],['AI 사용료','대표님 명의 계정',v('c_docs')*v('c_ai')],['PG 결제 수수료','대표님 명의 계약',sales*v('c_pg')/100]];
+  $('#cost').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="small">${r[1]}</td><td class="n">${won(r[2])}</td></tr>`).join('');
+  const sum=rows.reduce((a,r)=>a+r[2],0);$('#costSum').textContent=won(sum);
+  $('#costNote').textContent=`월 매출 ${won(sales)} 가정에서 운영비는 매출의 ${sales?(sum/sales*100).toFixed(1):'–'}%입니다. 파일 저장소는 문서 1건 약 0.3MB로 가정했습니다.`;
+}
+document.querySelectorAll('#h-cost ~ .grid3 input').forEach(i=>i.addEventListener('input',renderCost));
+renderCost();
+</script>
+</body>
+</html>
