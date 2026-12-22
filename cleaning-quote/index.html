@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>청소 견적 비교 매칭 시연</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF4F6;--card:#fff;--ink:#14213D;--mute:#5B6780;--line:#CFDAE0;--teal:#0B7A75;--glove:#FFC43D;--stop:#B8402A;--soft:#DDEFEE}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 "Gothic A1",system-ui,sans-serif}
+button,input,select{font-family:inherit;font-size:15px;color:var(--ink)}
+button{cursor:pointer}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px 56px}
+header{padding:28px 0 0}
+h1{font-weight:900;font-size:clamp(26px,5vw,42px);line-height:1.2;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-weight:900;font-size:20px;margin:0 0 4px}
+h3{font-weight:600;font-size:16px;margin:0}
+.lead{margin:0;color:var(--mute);max-width:42em}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+ol.guide{margin:14px 0 0;padding-left:20px;color:var(--mute);font-size:14px}
+.who{position:sticky;top:0;z-index:3;background:var(--ink);color:#fff;margin:20px -16px 0;padding:10px 16px}
+.who p{margin:0 0 6px;font-size:13px;font-weight:600}
+.who div{display:flex;flex-wrap:wrap;gap:6px}
+.who button{border:1.5px solid #8FA0C0;background:none;color:#fff;border-radius:999px;padding:5px 12px;font-weight:600;font-size:14px}
+.who button[aria-pressed=true]{background:var(--glove);border-color:var(--glove);color:var(--ink)}
+.who button small{font-weight:400;opacity:.8}
+:focus-visible{outline:3px solid var(--glove);outline-offset:2px}
+.me{margin:22px 0 4px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--ink);margin-top:14px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:9px 14px;font-weight:600;color:var(--mute);border-radius:8px 8px 0 0;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:14px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.meta{color:var(--mute);font-size:14px}
+.steps{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0 0;padding:0;list-style:none;font-size:13px;font-weight:600}
+.steps li{padding:4px 10px;border-radius:999px;background:var(--bg);color:var(--mute)}
+.steps li.done{background:var(--teal);color:#fff}
+.steps li+li::before{content:"→ ";opacity:.6}
+.contact{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--bg);border:1.5px dashed var(--mute)}
+.contact.open{background:var(--soft);border:1.5px solid var(--teal)}
+.contact strong{font-weight:900;font-size:19px;margin-right:10px}
+.contact span{font-size:13px;color:var(--mute)}
+.btn{border:0;border-radius:9px;padding:9px 15px;font-weight:600;background:var(--teal);color:#fff;white-space:nowrap}
+.btn:disabled{background:var(--line);color:var(--mute);cursor:not-allowed}
+.badge{display:inline-block;border-radius:999px;font-size:12px;font-weight:600;padding:2px 9px;background:var(--soft);color:var(--teal)}
+.badge.wait{background:#FFF1CC;color:#7A5200}.badge.no{background:#F6DFD9;color:var(--stop)}
+.form{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end;margin-top:10px}
+label{display:grid;gap:4px;font-size:13px;font-weight:600}
+select,input[type=text]{height:42px;border:1.5px solid var(--ink);border-radius:9px;padding:0 10px;background:#fff;width:100%}
+.wide{grid-column:span 2}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mute);font-weight:600}
+tr.pick td{background:var(--soft)}
+.scrollx{overflow-x:auto;margin-top:12px}
+.empty{color:var(--mute);padding:6px 0}
+.say{position:sticky;bottom:12px;margin-top:16px;background:var(--ink);color:#fff;border-radius:10px;padding:11px 14px;font-weight:600;box-shadow:0 6px 0 rgba(20,33,61,.15)}
+.say.err{background:var(--stop)}
+ul{list-style:none;margin:0;padding:0}
+.sub li{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+@media (max-width:700px){.form{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>견적을 비교하고<br>고른 업체에만 연락처가 열립니다</h1>
+  <p class="lead">청소 업체 매칭 웹앱의 기본 흐름을 미리 눌러 보실 수 있게 만들었습니다. 아래 검은 띠에서 사람을 바꾸면 그 사람의 화면으로 바뀝니다.</p>
+  <ol class="guide"><li>이용자로 요청서를 올립니다.</li><li>업체로 바꿔 견적을 보냅니다. 요청서는 활동 지역이 맞는 업체에만 보입니다.</li><li>이용자로 돌아와 견적을 비교하고 한 곳을 고릅니다.</li><li>고른 업체와 이용자에게만 서로의 연락처가 열립니다. 관리자는 업체 승인과 연락처 공개 기록을 확인합니다.</li></ol>
+  <p class="note">시연용 화면입니다. 이름, 금액, 연락처는 모두 예시이며 새로 고치면 처음 상태로 돌아갑니다.</p>
+</header>
+<div class="who"><p>지금 보는 사람</p><div id="who" role="group" aria-label="보는 사람 선택"></div></div>
+<main id="main"></main>
+</div>
+<script>
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const opt=(v,t,cur)=>`<option value="${esc(v)}"${String(v)===String(cur)?' selected':''}>${esc(t)}</option>`;
+const now=()=>new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const AREAS=['경기 수원시','경기 용인시','경기 화성시','서울 강남구'];
+const people=[
+ {id:'c1',role:'user',name:'김○○',phone:'050-0000-1234'},
+ {id:'f1',role:'firm',name:'맑은집 클린',areas:['경기 수원시','경기 용인시'],ok:true,phone:'050-0000-5101'},
+ {id:'f2',role:'firm',name:'새봄 청소',areas:['경기 수원시','경기 화성시'],ok:true,phone:'050-0000-5102'},
+ {id:'f3',role:'firm',name:'반짝 홈케어',areas:['경기 수원시'],ok:true,phone:'050-0000-5103'},
+ {id:'f4',role:'firm',name:'하루 클리닝',areas:['경기 용인시'],ok:false,phone:'050-0000-5104'},
+ {id:'f5',role:'firm',name:'바른 청소',areas:['서울 강남구'],ok:true,phone:'050-0000-5105'},
+ {id:'admin',role:'admin',name:'관리자'}];
+const P=id=>people.find(p=>p.id===id), ROLE={user:'이용자',firm:'업체',admin:'관리자'};
+let seq=1;
+const reqs=[{id:seq++,owner:'c1',type:'입주 청소',area:'경기 수원시',size:'84㎡',date:'12월 27일 오전',pick:null,
+  quotes:[{f:'f2',price:32,when:'12월 27일 오전 9시',msg:'2인 1조, 4시간 예상'},{f:'f3',price:29,when:'12월 27일 오전 10시',msg:'베란다와 창틀 포함'}]}];
+const log=[];
+const ui={me:'c1',tab:'',say:'',err:false,rf:{type:'입주 청소',area:'경기 수원시',size:'84㎡',date:''},qf:{}};
+const me=()=>P(ui.me), quoteOf=(r,f)=>r.quotes.find(q=>q.f===f);
+// 요청서는 활동 지역이 맞고 승인된 업체에만 보인다. 나중에 거리 기준 자동 연결을 붙일 때 이 함수만 바꾼다
+function visibleTo(r,f){return f.areas.includes(r.area)}
+// 이용자 연락처: 관리자, 본인, 이용자가 고른 업체만. 실제 서비스에서는 서버가 같은 규칙으로 값을 내려 주지 않는다
+function canSeeUser(r,viewer){const v=P(viewer);return v.role==='admin'||r.owner===viewer||r.pick===viewer}
+function sendQuote(r,fid,q){const f=P(fid);if(!f.ok)return'관리자 승인 전에는 견적을 보낼 수 없습니다.';if(!visibleTo(r,f))return'활동 지역 밖의 요청서입니다.';
+  if(r.pick)return'이미 업체 선택이 끝난 요청서입니다.';if(quoteOf(r,fid))return'이미 견적을 보냈습니다.';
+  if(!(q.price>=1&&q.price<=999))return'금액을 만 원 단위 숫자로 입력해 주세요.';r.quotes.push({f:fid,price:q.price,when:q.when||'협의',msg:q.msg||''});return''}
+function pick(r,fid){if(r.pick)return'이미 업체를 골랐습니다.';if(!quoteOf(r,fid))return'견적을 보낸 업체만 고를 수 있습니다.';
+  r.pick=fid;log.unshift([now(),r.id,P(r.owner).name+' → '+P(fid).name,'서로의 연락처 공개']);return''}
+
+const stepsOf=r=>{const n=r.quotes.length,s=[['요청서',1],['견적 '+n+'건',n>0],['업체 선택',!!r.pick],['연락처 공개',!!r.pick]];
+  return `<ol class="steps" aria-label="진행 단계">${s.map(([t,d])=>`<li class="${d?'done':''}">${t}</li>`).join('')}</ol>`};
+const head=r=>`<div class="top"><div><h3>${esc(r.type)} · ${esc(r.area)}</h3><div class="meta">${esc(r.size)} · 희망일 ${esc(r.date)} · 요청서 ${r.id}번</div></div>${r.pick?'<span class="badge">선택 완료</span>':'<span class="badge wait">견적 받는 중</span>'}</div>`;
+function userContact(r){const see=canSeeUser(r,ui.me),role=me().role,o=P(r.owner);
+  return see?`<div class="contact open"><strong>${o.phone}</strong><span>${role==='firm'?'이용자가 우리 업체를 골라 연락처가 열렸습니다':role==='admin'?'관리자는 항상 볼 수 있습니다':''}</span></div>`
+   :`<div class="contact"><strong>050-****-****</strong><span>${r.pick?'다른 업체가 선택되어 볼 수 없습니다':'이용자가 우리 업체를 고르면 열립니다'}</span></div>`}
+
+function vUser(){const f=ui.rf,mine=reqs.filter(r=>r.owner===ui.me);
+  let h=`<div class="card"><h2>청소 요청서 올리기</h2><div class="form">
+   <label>청소 유형<select data-bind="rf.type">${['입주 청소','이사 청소','거주 청소','사무실 청소'].map(x=>opt(x,x,f.type)).join('')}</select></label>
+   <label>지역<select data-bind="rf.area">${AREAS.map(x=>opt(x,x,f.area)).join('')}</select></label>
+   <label>면적<select data-bind="rf.size">${['59㎡','84㎡','114㎡','165㎡ 이상'].map(x=>opt(x,x,f.size)).join('')}</select></label>
+   <label>희망일<input type="text" data-bind="rf.date" value="${esc(f.date)}" placeholder="예: 1월 9일 오후" maxlength="16"></label>
+   <button class="btn wide" data-act="req">요청서 올리기</button></div></div><h2 style="margin-top:26px">내 요청서</h2>`;
+  h+=mine.map(r=>{const qs=[...r.quotes].sort((a,b)=>a.price-b.price),low=qs.length&&qs[0].price,chosen=r.pick&&P(r.pick);
+    return `<div class="card">${head(r)}${stepsOf(r)}
+    ${qs.length?`<div class="scrollx"><table><tr><th>업체</th><th>금액</th><th>방문</th><th>한마디</th><th></th></tr>${qs.map(q=>`<tr class="${r.pick===q.f?'pick':''}"><td><b>${esc(P(q.f).name)}</b></td><td>${q.price}만 원 ${q.price===low&&qs.length>1?'<span class="badge">최저가</span>':''}</td><td>${esc(q.when)}</td><td>${esc(q.msg)}</td>
+      <td>${r.pick?(r.pick===q.f?'<span class="badge">선택함</span>':'<span class="meta">선택 안 함</span>'):`<button class="btn" data-act="pick" data-r="${r.id}" data-f="${q.f}">이 업체로 선택</button>`}</td></tr>`).join('')}</table></div>`
+     :'<p class="empty">아직 받은 견적이 없습니다. 위 검은 띠에서 같은 지역 업체로 바꿔 견적을 보내 보세요.</p>'}
+    ${chosen?`<div class="contact open"><strong>${chosen.phone}</strong><span>${esc(chosen.name)} 연락처입니다. 업체에도 내 연락처가 열렸습니다.</span></div>`:''}</div>`}).join('')||'<p class="empty">올린 요청서가 없습니다.</p>';
+  return h}
+
+function vFirm(){const f=me();let h=`<p class="meta" style="margin:0">활동 지역 ${f.areas.map(esc).join(', ')}</p>`;
+  if(!f.ok) h+=`<div class="card" style="border-color:var(--stop)"><b>관리자 승인을 기다리는 중입니다.</b><div class="meta">승인되면 활동 지역의 요청서에 견적을 보낼 수 있습니다. 검은 띠에서 관리자로 바꿔 승인해 보세요.</div></div>`;
+  const list=reqs.filter(r=>visibleTo(r,f));
+  h+=list.map(r=>{const mine=quoteOf(r,f.id),q=ui.qf[r.id]||(ui.qf[r.id]={price:'',when:'',msg:''});
+    let body;
+    if(mine) body=`<p style="margin:12px 0 0">보낸 견적: <b>${mine.price}만 원</b> · ${esc(mine.when)} ${r.pick===f.id?'<span class="badge">선택됨</span>':r.pick?'<span class="badge no">다른 업체 선택</span>':'<span class="badge wait">이용자 선택 대기</span>'}</p>`;
+    else if(r.pick) body='<p class="empty">다른 업체가 선택되어 마감된 요청서입니다.</p>';
+    else body=`<div class="form"><label>금액(만 원)<input type="text" inputmode="numeric" data-bind="qf.${r.id}.price" value="${esc(q.price)}" placeholder="예: 30" maxlength="3"></label>
+      <label>방문 가능 시간<input type="text" data-bind="qf.${r.id}.when" value="${esc(q.when)}" placeholder="예: 오전 9시" maxlength="16"></label>
+      <label class="wide">한마디<input type="text" data-bind="qf.${r.id}.msg" value="${esc(q.msg)}" placeholder="예: 2인 1조, 곰팡이 제거 포함" maxlength="30"></label>
+      <button class="btn wide" data-act="quote" data-r="${r.id}" ${f.ok?'':'disabled'}>${f.ok?'견적 보내기':'승인 후 보낼 수 있음'}</button></div>`;
+    return `<div class="card">${head(r)}${stepsOf(r)}${userContact(r)}${body}</div>`}).join('')||'<p class="empty">내 활동 지역에 들어온 요청서가 없습니다. 이용자로 바꿔 이 지역 요청서를 올려 보세요.</p>';
+  return h}
+
+function vAdmin(){let h=tabs([['firms','업체 승인'],['reqs','요청서 현황'],['log','연락처 공개 기록']]);
+  if(ui.tab==='firms') h+=`<div class="card"><ul class="sub" style="margin-top:-10px">${people.filter(p=>p.role==='firm').map(p=>`<li><span><b>${esc(p.name)}</b> <span class="meta">${p.areas.map(esc).join(', ')}</span></span>${p.ok?'<span class="badge">승인됨</span>':`<button class="btn" data-act="approve" data-p="${p.id}">사업자 확인 후 승인</button>`}</li>`).join('')}</ul></div>`;
+  else if(ui.tab==='reqs') h+=`<div class="card scrollx" style="margin-top:14px"><table><tr><th>번호</th><th>이용자</th><th>내용</th><th>받은 견적</th><th>선택 업체</th></tr>${reqs.map(r=>`<tr><td>${r.id}</td><td>${esc(P(r.owner).name)}</td><td>${esc(r.type)} · ${esc(r.area)}</td><td>${r.quotes.length}건</td><td>${r.pick?esc(P(r.pick).name):'<span class="badge wait">대기</span>'}</td></tr>`).join('')}</table></div>`;
+  else h+=`<div class="card scrollx" style="margin-top:14px">${log.length?`<table><tr><th>시각</th><th>요청서</th><th>선택</th><th>내용</th></tr>${log.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}번</td><td>${esc(l[2])}</td><td>${l[3]}</td></tr>`).join('')}</table>`:'<p class="empty">아직 기록이 없습니다. 이용자가 업체를 고르면 여기에 남습니다.</p>'}</div>`;
+  return h}
+const tabs=list=>{if(!list.some(t=>t[0]===ui.tab))ui.tab=list[0][0];return `<div class="tabs" role="tablist">${list.map(t=>`<button role="tab" data-set="tab" data-v="${t[0]}" aria-selected="${ui.tab===t[0]}">${t[1]}</button>`).join('')}</div>`};
+
+function render(){const m=me();
+  document.getElementById('who').innerHTML=people.map(p=>`<button data-me="${p.id}" aria-pressed="${p.id===ui.me}">${esc(p.name)} <small>${ROLE[p.role]}</small></button>`).join('');
+  let h=`<div class="me"><h2>${esc(m.name)}</h2><div class="meta">${ROLE[m.role]} 화면</div></div>`;
+  h+={user:vUser,firm:vFirm,admin:vAdmin}[m.role]();
+  if(ui.say) h+=`<div class="say${ui.err?' err':''}" role="status">${esc(ui.say)}</div>`;
+  document.getElementById('main').innerHTML=h}
+function say(t,err){ui.say=t;ui.err=!!err}
+const R=id=>reqs.find(r=>r.id===+id);
+const acts={
+  req(){const f=ui.rf;if(!f.date.trim()){say('희망일을 입력해 주세요.',1);return}
+    reqs.unshift({id:seq++,owner:ui.me,type:f.type,area:f.area,size:f.size,date:f.date.trim(),pick:null,quotes:[]});f.date='';
+    say('요청서를 올렸습니다. '+f.area+'에서 활동하는 업체에 보입니다.')},
+  quote(d){const r=R(d.r),q=ui.qf[r.id];const e=sendQuote(r,ui.me,{price:+q.price,when:q.when.trim(),msg:q.msg.trim()});
+    if(!e)delete ui.qf[r.id];say(e||'견적을 보냈습니다. 이용자로 바꿔 견적을 비교해 보세요.',e)},
+  pick(d){const r=R(d.r),e=pick(r,d.f);say(e||P(d.f).name+'을(를) 골랐습니다. 서로의 연락처가 열렸고, 다른 업체에는 마감으로 보입니다.',e)},
+  approve(d){P(d.p).ok=true;say(P(d.p).name+'을(를) 승인했습니다. 이제 견적을 보낼 수 있습니다.')}};
+function setPath(path,v){const k=path.split('.');let o=ui;while(k.length>1)o=o[k.shift()];o[k[0]]=v}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.me){ui.me=d.me;ui.tab='';ui.say=''}
+  else if(d.set){setPath(d.set,d.v);ui.say=''}
+  else if(d.act){ui.say='';acts[d.act](d)}else return;
+  render()});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.bind&&t.tagName==='INPUT')setPath(t.dataset.bind,t.value)});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.bind&&t.tagName==='SELECT')setPath(t.dataset.bind,t.value)});
+// self-check: 지역, 승인, 선택 후 마감, 연락처 공개
+(function(){const r={id:0,owner:'c1',area:'경기 수원시',pick:null,quotes:[]};
+  console.assert(sendQuote(r,'f5',{price:30})&&sendQuote(r,'f4',{price:30}),'area/approval');
+  console.assert(!sendQuote(r,'f1',{price:30})&&!sendQuote(r,'f2',{price:28})&&sendQuote(r,'f1',{price:20}),'one quote per firm');
+  console.assert(!canSeeUser(r,'f1')&&pick(r,'f3')&&!pick(r,'f2'),'pick needs quote');
+  console.assert(canSeeUser(r,'f2')&&!canSeeUser(r,'f1')&&canSeeUser(r,'c1')&&canSeeUser(r,'admin'),'contact rule');
+  console.assert(sendQuote(r,'f3',{price:30}),'closed after pick');
+  log.length=0})();
+render();
+</script>
+</body>
+</html>
