@@ -304,10 +304,10 @@ async function enter() {
   if (t.error) return;
   team = t.data;
   $("teamName").textContent = team.name;
+  quota(null);
+  await loadMsgs();   // 대화를 다 불러온 뒤에 화면을 연다. 먼저 열면 질문하는 사이에 목록이 다시 그려진다.
   $("joinView").hidden = true; $("chatView").hidden = false;
   TESTS.forEach((id) => $(id).disabled = false);
-  quota(null);
-  await loadMsgs();
 }
 $("leave").onclick = async () => {
   const name = team?.name ?? "";
